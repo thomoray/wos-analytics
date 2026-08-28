@@ -48,6 +48,12 @@ class ProtocolRegistry:
         self._decoder_cache.pop(cfg.protocol_id, None)
         logger.info("Registered protocol %d: %s", cfg.protocol_id, cfg.name)
 
+    def unregister(self, protocol_id: int) -> None:
+        """Remove a registered protocol."""
+        self._configs.pop(protocol_id, None)
+        self._decoder_cache.pop(protocol_id, None)
+        logger.info("Unregistered protocol %d", protocol_id)
+
     def get_config(self, protocol_id: int) -> ProtocolConfig | None:
         return self._configs.get(protocol_id)
 

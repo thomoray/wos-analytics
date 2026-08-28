@@ -316,11 +316,18 @@ def api_metrics():
 @bp.route("/protocols")
 def protocols():
     registered = registry.list_registered()
-    return render_template("protocols.html", protocols=registered)
+    builtin_ids = {p.protocol_id for p in config.KNOWN_PROTOCOLS}
+    return render_template("protocols.html", protocols=registered, builtin_ids=builtin_ids)
 
 
 @bp.route("/protocols/register", methods=["POST"])
 def protocols_register():
+    """Register a new protocol, or edit an existing user-registered one.
+
+    Built-in protocols (seeded from config.KNOWN_PROTOCOLS) can't be edited
+    here — edits to them wouldn't survive a restart anyway, since
+    ProtocolRegistry.load_from_file() never overrides a built-in entry.
+    """
     data = request.get_json() or {}
     try:
         protocol_id = int(data["protocol_id"])
@@ -329,15 +336,40 @@ def protocols_register():
     except (KeyError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
 
+    builtin_ids = {p.protocol_id for p in config.KNOWN_PROTOCOLS}
+    if protocol_id in builtin_ids:
+        return jsonify({"error": "Built-in protocols can't be edited here."}), 400
+
+    # Preserve an existing decoder_class on edit unless the caller supplies one.
+    existing = registry.get_config(protocol_id)
+    if "decoder_class" in data:
+        decoder_class = str(data["decoder_class"]).strip() or None
+    else:
+        decoder_class = existing.decoder_class if existing else None
+
     cfg = ProtocolConfig(
         protocol_id=protocol_id,
         name=name,
         value_field=value_field,
-        decoder_class=None,  # generic sproto scan, no dedicated class needed
+        decoder_class=decoder_class,
     )
     registry.register(cfg)
     registry.save_to_file(config.PROTOCOLS_FILE)
     return jsonify({"status": "registered", "protocol_id": protocol_id})
+
+
+@bp.route("/protocols/<int:protocol_id>", methods=["DELETE"])
+def protocols_delete(protocol_id):
+    """Remove a user-registered protocol. Built-ins can't be removed."""
+    builtin_ids = {p.protocol_id for p in config.KNOWN_PROTOCOLS}
+    if protocol_id in builtin_ids:
+        return jsonify({"error": "Built-in protocols can't be removed."}), 400
+    if registry.get_config(protocol_id) is None:
+        return jsonify({"error": "Protocol not found"}), 404
+
+    registry.unregister(protocol_id)
+    registry.save_to_file(config.PROTOCOLS_FILE)
+    return jsonify({"status": "removed", "protocol_id": protocol_id})
 
 
 # ------------------------------------------------------------------

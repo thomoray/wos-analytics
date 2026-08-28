@@ -4,22 +4,32 @@
 {% block content %}
 <h1>Protocol Registry</h1>
 <p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
-  Built-in protocols are pre-seeded. Add new ones here after discovering them via the
-  <a href="/history">Discovery report</a> for a capture session.
+  Built-in protocols are pre-seeded and read-only here (edits to them wouldn't survive
+  a restart). Add new ones after discovering them via the
+  <a href="/history">Discovery report</a> for a capture session, and edit or remove
+  them any time below.
 </p>
 
 <div class="card">
   <table>
     <thead>
-      <tr><th>ID</th><th>Name</th><th>Value Field</th><th>Decoder</th></tr>
+      <tr><th>ID</th><th>Name</th><th>Value Field</th><th>Decoder</th><th></th></tr>
     </thead>
     <tbody>
       {% for p in protocols %}
-      <tr>
+      <tr id="row-{{ p.protocol_id }}">
         <td class="mono">{{ p.protocol_id }}</td>
-        <td>{{ p.name }}</td>
-        <td class="mono">{{ p.value_field or '—' }}</td>
+        <td class="view-cell" id="name-{{ p.protocol_id }}">{{ p.name }}</td>
+        <td class="mono view-cell" id="field-{{ p.protocol_id }}">{{ p.value_field or '—' }}</td>
         <td class="text-muted" style="font-size:.8rem;">{{ p.decoder_class or 'generic sproto scan' }}</td>
+        <td class="text-right" style="white-space:nowrap;">
+          {% if p.protocol_id in builtin_ids %}
+            <span class="text-muted" style="font-size:.8rem;">built-in</span>
+          {% else %}
+            <button class="btn btn-secondary" style="padding:.25rem .6rem; font-size:.8rem;" onclick="startEdit({{ p.protocol_id }}, {{ p.name|tojson }}, {{ (p.value_field or '')|tojson }})">Edit</button>
+            <button class="btn btn-danger" style="padding:.25rem .6rem; font-size:.8rem;" onclick="removeProtocol({{ p.protocol_id }})">Delete</button>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -45,13 +55,39 @@
       <input type="text" id="new-field" value="score" placeholder="score / power / points">
     </div>
   </div>
-  <button class="btn btn-primary mt-2" onclick="register()">Register</button>
+  <button class="btn btn-primary mt-2" id="submit-btn" onclick="register()">Register</button>
+  <button class="btn btn-secondary mt-2" id="cancel-btn" style="display:none;" onclick="cancelEdit()">Cancel</button>
   <div id="reg-msg" class="mt-1" style="font-size:.85rem;"></div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+let editingId = null;
+
+function startEdit(pid, name, field) {
+  editingId = pid;
+  document.getElementById('new-id').value = pid;
+  document.getElementById('new-id').disabled = true;
+  document.getElementById('new-name').value = name;
+  document.getElementById('new-field').value = field;
+  document.getElementById('submit-btn').textContent = 'Save Changes';
+  document.getElementById('cancel-btn').style.display = 'inline-block';
+  document.getElementById('reg-msg').textContent = '';
+  document.getElementById('new-name').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+
+function cancelEdit() {
+  editingId = null;
+  document.getElementById('new-id').value = '';
+  document.getElementById('new-id').disabled = false;
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-field').value = 'score';
+  document.getElementById('submit-btn').textContent = 'Register';
+  document.getElementById('cancel-btn').style.display = 'none';
+  document.getElementById('reg-msg').textContent = '';
+}
+
 function register() {
   const pid = parseInt(document.getElementById('new-id').value);
   const name = document.getElementById('new-name').value.trim();
@@ -65,12 +101,25 @@ function register() {
   .then(r => r.json())
   .then(data => {
     if (data.status === 'registered') {
-      document.getElementById('reg-msg').textContent = '✓ Registered successfully.';
-      setTimeout(() => location.reload(), 800);
+      document.getElementById('reg-msg').textContent = editingId ? '✓ Saved.' : '✓ Registered successfully.';
+      setTimeout(() => location.reload(), 600);
     } else {
       document.getElementById('reg-msg').textContent = data.error || 'Error';
     }
   });
+}
+
+function removeProtocol(pid) {
+  if (!confirm('Remove protocol ' + pid + ' from the registry?')) return;
+  fetch('/protocols/' + pid, {method: 'DELETE'})
+    .then(r => r.json())
+    .then(data => {
+      if (data.status === 'removed') {
+        location.reload();
+      } else {
+        alert(data.error || 'Error removing protocol');
+      }
+    });
 }
 </script>
 {% endblock %}
