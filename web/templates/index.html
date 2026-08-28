@@ -12,23 +12,42 @@
   </span>
 </div>
 
+<!-- Player Profiles panel -->
+<div class="card" id="profiles-card">
+  <h2>Step 1 — Player Profiles</h2>
+  <p class="text-muted" style="font-size:.875rem; margin-bottom:.75rem;">
+    Ranking protocols only carry a player's ID, not their name — names come from
+    tapping into player profile cards in-game. Run this capture first (then tap
+    into a handful of players you care about, e.g. top alliance/state ranks)
+    so future captures can resolve names automatically.
+    <strong>{{ profile_count }}</strong> player{{ '' if profile_count == 1 else 's' }} known so far.
+  </p>
+  <button class="btn btn-secondary" id="btn-start-profiles" onclick="startCapture('{{ member_profiles_event_id }}', null)">Capture Player Profiles</button>
+</div>
+
 <!-- Capture panel -->
 <div class="card" id="capture-card">
-  <h2>New Capture</h2>
+  <h2>Step 2 — New Capture</h2>
+
+  {% if profile_count == 0 %}
+  <div class="alert alert-error" id="gate-warning">
+    Capture player profiles first (Step 1 above) — event captures are disabled until at least one profile is known.
+  </div>
+  {% endif %}
 
   <div class="form-row cols-2">
     <div>
       <label for="event-select">Event</label>
-      <select id="event-select"><option value="">Loading events...</option></select>
+      <select id="event-select" {{ 'disabled' if profile_count == 0 }}><option value="">Loading events...</option></select>
     </div>
     <div>
       <label for="phase-select">Phase <span class="text-muted">(optional)</span></label>
-      <select id="phase-select"><option value="">— select event first —</option></select>
+      <select id="phase-select" {{ 'disabled' if profile_count == 0 }}><option value="">— select event first —</option></select>
     </div>
   </div>
 
   <div class="flex gap-1 mt-1" style="gap:.75rem;">
-    <button class="btn btn-primary" id="btn-start" onclick="startCapture()">Start Capture</button>
+    <button class="btn btn-primary" id="btn-start" onclick="startCapture()" {{ 'disabled' if profile_count == 0 }}>Start Capture</button>
     <button class="btn btn-danger" id="btn-stop" onclick="stopCapture()" disabled>Stop</button>
   </div>
 
@@ -114,9 +133,9 @@ document.getElementById('event-select').addEventListener('change', function() {
   }
 });
 
-function startCapture() {
-  const eventId = document.getElementById('event-select').value;
-  const phase = document.getElementById('phase-select').value || null;
+function startCapture(fixedEventId, fixedPhase) {
+  const eventId = fixedEventId !== undefined ? fixedEventId : document.getElementById('event-select').value;
+  const phase = fixedPhase !== undefined ? fixedPhase : (document.getElementById('phase-select').value || null);
   if (!eventId) { alert('Please select an event first.'); return; }
 
   fetch('/capture/start', {
@@ -129,6 +148,7 @@ function startCapture() {
     if (data.error) { alert(data.error); return; }
     currentSessionId = data.session_id;
     document.getElementById('btn-start').disabled = true;
+    document.getElementById('btn-start-profiles').disabled = true;
     document.getElementById('btn-stop').disabled = false;
     document.getElementById('status-panel').style.display = 'block';
     document.getElementById('result-links').style.display = 'none';
@@ -155,10 +175,14 @@ function pollStatus() {
       if (data.status === 'complete' || data.status === 'error') {
         clearInterval(pollInterval);
         document.getElementById('btn-start').disabled = false;
+        document.getElementById('btn-start-profiles').disabled = false;
         document.getElementById('btn-stop').disabled = true;
         if (data.status === 'complete' && data.session_id) {
           document.getElementById('result-links').style.display = 'block';
           document.getElementById('link-discovery').href = '/discovery/' + data.session_id;
+          // A completed capture may have populated the player cache for the
+          // first time — reload to re-evaluate the profiles-first gate.
+          location.reload();
         }
       }
     });

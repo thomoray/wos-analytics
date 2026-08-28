@@ -48,14 +48,27 @@ def process_capture(session_id: str, pcap_path, event_id: str, event_name: str, 
     record_counts = {}
 
     for proto_cfg in registry.list_registered():
-        if proto_cfg.value_field is None:
-            continue  # skip metadata-only protocols (e.g. 1029)
         decoder = registry.get_decoder(proto_cfg.protocol_id)
         if decoder is None:
             continue
 
         records = decoder.decode_all(frames)
         if not records:
+            continue
+
+        # Fill in names for join keys already known from a prior (or this) capture's
+        # Member Profiles data, before caching/saving.
+        for rec in records:
+            if not rec.player_name:
+                cached_name = cache.get_name(rec.player_id)
+                if cached_name:
+                    rec.player_name = cached_name
+
+        cache.upsert(records, proto_cfg.protocol_id)
+
+        if proto_cfg.value_field is None:
+            # Metadata-only protocol (e.g. 1029 Member Profiles) — cached above
+            # for name resolution, but not a calculator dataset.
             continue
 
         protocols_decoded.append(proto_cfg.protocol_id)
@@ -68,7 +81,6 @@ def process_capture(session_id: str, pcap_path, event_id: str, event_name: str, 
             value_field=proto_cfg.value_field,
             records=records,
         )
-        cache.upsert(records, proto_cfg.protocol_id)
         logger.info("Protocol %d (%s): %d records", proto_cfg.protocol_id, proto_cfg.name, len(records))
 
     # 5. Save session metadata

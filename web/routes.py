@@ -14,12 +14,17 @@ from storage import settings as app_settings
 from calculator.metrics import MetricsCalculator
 from protocol.registry import registry, ProtocolConfig
 from storage.snapshot import SnapshotStore
+from storage.player_cache import PlayerCache
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("main", __name__)
 
 store = SnapshotStore()
 calculator = MetricsCalculator()
+
+# Sentinel event_id for the dedicated "capture player profiles" flow — not a
+# real game event, so it's exempt from the profiles-first gate below.
+MEMBER_PROFILES_EVENT_ID = "member-profiles"
 
 # ------------------------------------------------------------------
 # In-memory capture state (single-user local tool)
@@ -61,7 +66,15 @@ def index():
     with _lock:
         state = dict(_capture_state)
     adb_ok = ADBCapture().check_adb_connection()
-    return render_template("index.html", sessions=sessions, state=state, adb_ok=adb_ok)
+    profile_count = len(PlayerCache().get_all())
+    return render_template(
+        "index.html",
+        sessions=sessions,
+        state=state,
+        adb_ok=adb_ok,
+        profile_count=profile_count,
+        member_profiles_event_id=MEMBER_PROFILES_EVENT_ID,
+    )
 
 
 # ------------------------------------------------------------------
@@ -89,9 +102,21 @@ def capture_start():
     event_id = data.get("event_id", "unknown")
     phase = data.get("phase") or None
 
-    # Resolve event name from events.json
-    events = _load_events()
-    event_name = next((e["name"] for e in events if e["id"] == event_id), event_id)
+    if event_id != MEMBER_PROFILES_EVENT_ID and not PlayerCache().get_all():
+        return jsonify({
+            "error": (
+                "No player profiles captured yet. Run a Player Profiles capture "
+                "first (tap into a few players' profile cards in-game) so names "
+                "can be resolved for ranking captures."
+            )
+        }), 400
+
+    if event_id == MEMBER_PROFILES_EVENT_ID:
+        event_name = "Member Profiles"
+    else:
+        # Resolve event name from events.json
+        events = _load_events()
+        event_name = next((e["name"] for e in events if e["id"] == event_id), event_id)
 
     session_id = _make_session_id(event_id)
     pcap_path = pathlib.Path(config.DATA_DIR) / f"{session_id}.pcap"
