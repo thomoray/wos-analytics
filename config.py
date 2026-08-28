@@ -9,6 +9,7 @@ class ProtocolConfig:
     value_field: str | None  # Which field holds the numeric value to use in calculator
     decoder_class: str | None  # e.g. "protocol.known.power_ranking.PowerRankingDecoder"
     event: str | None = None  # Game event or screen this protocol belongs to, e.g. "King of Icefield"
+    entity_label: str = "Player"  # What player_id identifies for this protocol — "Player" or "Alliance"
 
 
 # ADB / capture settings
@@ -98,6 +99,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="power",
         decoder_class="protocol.known.category_ranking.AlliancePowerRankingDecoder",
         event="Leaderboard",
+        entity_label="Alliance",  # player_id here is an alliance rid (e.g. 1755000046), not a player rid
     ),
     ProtocolConfig(
         protocol_id=320202,
@@ -105,6 +107,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="kills",
         decoder_class="protocol.known.category_ranking.AllianceKillsRankingDecoder",
         event="Leaderboard",
+        entity_label="Alliance",  # player_id here is an alliance rid, not a player rid
     ),
     ProtocolConfig(
         protocol_id=320203,

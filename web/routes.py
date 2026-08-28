@@ -263,15 +263,23 @@ def dataset_view(session_id, protocol_id):
     if dataset is None:
         return "Dataset not found", 404
 
-    cache = PlayerCache()
-    records = []
-    for r in dataset.records:
-        name = r.get("player_name") or ""
-        if not name:
-            cached = cache.get_name(r["player_id"])
-            if cached:
-                name = cached
-        records.append({**r, "player_name": name})
+    cfg = registry.get_config(protocol_id)
+    entity_label = cfg.entity_label if cfg else "Player"
+
+    records = dataset.records
+    if entity_label == "Player":
+        # Only player_id actually resolves through the player-name cache —
+        # other entities (e.g. alliance rids) live in a different ID space.
+        cache = PlayerCache()
+        resolved = []
+        for r in dataset.records:
+            name = r.get("player_name") or ""
+            if not name:
+                cached = cache.get_name(r["player_id"])
+                if cached:
+                    name = cached
+            resolved.append({**r, "player_name": name})
+        records = resolved
 
     meta = store.load_meta(session_id)
     q = request.args.get("q", "").strip()
@@ -282,6 +290,7 @@ def dataset_view(session_id, protocol_id):
         meta=meta,
         session_id=session_id,
         protocol_id=protocol_id,
+        entity_label=entity_label,
         q=q,
     )
 

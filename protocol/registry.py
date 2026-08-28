@@ -17,6 +17,7 @@ class ProtocolConfig:
     value_field: str | None  # field name that holds the numeric value for the calculator
     decoder_class: str | None  # dotted module path, e.g. "protocol.known.power_ranking.PowerRankingDecoder"
     event: str | None = None  # game event or screen this protocol belongs to, e.g. "King of Icefield"
+    entity_label: str = "Player"  # what player_id identifies — "Player" or "Alliance"
 
 
 class ProtocolRegistry:
@@ -40,6 +41,7 @@ class ProtocolRegistry:
                 value_field=p.value_field,
                 decoder_class=p.decoder_class,
                 event=p.event,
+                entity_label=p.entity_label,
             )
             self._configs[p.protocol_id] = cfg
 

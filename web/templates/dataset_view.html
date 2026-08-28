@@ -23,11 +23,18 @@
     <span class="text-muted" style="font-size:.8rem;" id="count-label">{{ records | length }} records</span>
   </div>
 
+  {% if entity_label != 'Player' %}
+  <p class="text-muted" style="font-size:.8rem; margin-bottom:.75rem;">
+    This protocol's ID identifies an {{ entity_label | lower }}, not a player — names aren't resolvable
+    from captured player profiles here.
+  </p>
+  {% endif %}
+
   <table id="records-table">
     <thead>
       <tr>
         <th style="width:4rem;">Rank</th>
-        <th>Player</th>
+        <th>{{ entity_label }}</th>
         <th class="mono text-muted">ID</th>
         <th class="text-right">{{ dataset.value_field or 'Value' }}</th>
       </tr>
