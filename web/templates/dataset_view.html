@@ -23,10 +23,10 @@
     <span class="text-muted" style="font-size:.8rem;" id="count-label">{{ records | length }} records</span>
   </div>
 
-  {% if entity_label != 'Player' %}
+  {% if entity_label == 'Alliance' %}
   <p class="text-muted" style="font-size:.8rem; margin-bottom:.75rem;">
-    This protocol's ID identifies an {{ entity_label | lower }}, not a player — names aren't resolvable
-    from captured player profiles here.
+    This protocol's ID identifies an alliance, not a player. Names here come from viewing an
+    alliance's detail page in-game, not from Member Profiles — tap into an alliance to resolve more.
   </p>
   {% endif %}
 

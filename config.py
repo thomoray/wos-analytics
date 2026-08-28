@@ -22,6 +22,7 @@ DATA_DIR: str = os.path.join(os.path.dirname(__file__), "data")
 EVENTS_FILE: str = os.path.join(os.path.dirname(__file__), "events.json")
 PROTOCOLS_FILE: str = os.path.join(DATA_DIR, "protocols.json")
 PLAYER_CACHE_FILE: str = os.path.join(DATA_DIR, "player_cache.json")
+ALLIANCE_CACHE_FILE: str = os.path.join(DATA_DIR, "alliance_cache.json")
 
 # Web server
 FLASK_HOST: str = "127.0.0.1"
@@ -35,6 +36,14 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         name="Member Profiles",
         value_field=None,  # metadata only — used to resolve names for ranking records
         decoder_class="protocol.known.profiles.ProfileDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=5138,
+        name="Alliance Detail",
+        value_field=None,  # metadata only — used to resolve alliance names, mirrors 1029 for players
+        decoder_class="protocol.known.alliance_profile.AllianceDetailDecoder",
+        event="Leaderboard",
+        entity_label="Alliance",
     ),
     ProtocolConfig(
         protocol_id=5404,

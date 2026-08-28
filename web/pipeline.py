@@ -12,11 +12,13 @@ from protocol.discovery import DiscoveryLogger
 from protocol.registry import registry
 from storage.snapshot import SessionMeta, SnapshotStore
 from storage.player_cache import PlayerCache
+from storage.alliance_cache import AllianceCache
 
 logger = logging.getLogger(__name__)
 
 store = SnapshotStore()
 cache = PlayerCache()
+alliance_cache = AllianceCache()
 
 
 def process_capture(session_id: str, pcap_path, event_id: str, event_name: str, phase: str | None) -> dict:
@@ -57,14 +59,15 @@ def process_capture(session_id: str, pcap_path, event_id: str, event_name: str, 
             continue
 
         # Fill in names for join keys already known from a prior (or this) capture's
-        # Member Profiles data, before caching/saving.
+        # Member Profiles / Alliance Detail data, before caching/saving.
+        entity_cache = alliance_cache if proto_cfg.entity_label == "Alliance" else cache
         for rec in records:
             if not rec.player_name:
-                cached_name = cache.get_name(rec.player_id)
+                cached_name = entity_cache.get_name(rec.player_id)
                 if cached_name:
                     rec.player_name = cached_name
 
-        cache.upsert(records, proto_cfg.protocol_id)
+        entity_cache.upsert(records, proto_cfg.protocol_id)
 
         if proto_cfg.value_field is None:
             # Metadata-only protocol (e.g. 1029 Member Profiles) — cached above

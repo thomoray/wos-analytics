@@ -15,6 +15,7 @@ from calculator.metrics import MetricsCalculator
 from protocol.registry import registry, ProtocolConfig
 from storage.snapshot import SnapshotStore
 from storage.player_cache import PlayerCache
+from storage.alliance_cache import AllianceCache
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("main", __name__)
@@ -266,20 +267,17 @@ def dataset_view(session_id, protocol_id):
     cfg = registry.get_config(protocol_id)
     entity_label = cfg.entity_label if cfg else "Player"
 
-    records = dataset.records
-    if entity_label == "Player":
-        # Only player_id actually resolves through the player-name cache —
-        # other entities (e.g. alliance rids) live in a different ID space.
-        cache = PlayerCache()
-        resolved = []
-        for r in dataset.records:
-            name = r.get("player_name") or ""
-            if not name:
-                cached = cache.get_name(r["player_id"])
-                if cached:
-                    name = cached
-            resolved.append({**r, "player_name": name})
-        records = resolved
+    # Player and Alliance rids live in separate ID spaces with separate
+    # caches — resolve from whichever one this protocol's ids actually are.
+    entity_cache = AllianceCache() if entity_label == "Alliance" else PlayerCache()
+    records = []
+    for r in dataset.records:
+        name = r.get("player_name") or ""
+        if not name:
+            cached = entity_cache.get_name(r["player_id"])
+            if cached:
+                name = cached
+        records.append({**r, "player_name": name})
 
     meta = store.load_meta(session_id)
     q = request.args.get("q", "").strip()
