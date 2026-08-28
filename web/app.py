@@ -1,6 +1,7 @@
 """Flask application factory."""
 import logging
 import pathlib
+from datetime import datetime
 
 import config
 from protocol.registry import registry
@@ -25,5 +26,9 @@ def create_app() -> "Flask":
 
     from web.routes import bp
     app.register_blueprint(bp)
+
+    @app.template_filter("timestamp_to_str")
+    def _timestamp_to_str(ts: int) -> str:
+        return datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S")
 
     return app

@@ -57,14 +57,3 @@
 </div>
 {% endif %}
 {% endblock %}
-
-{% block scripts %}
-<script>
-// Format timestamps without a Jinja filter (fallback)
-document.querySelectorAll('.text-muted').forEach(el => {
-  if (el.dataset.ts) {
-    el.textContent = new Date(el.dataset.ts * 1000).toLocaleString();
-  }
-});
-</script>
-{% endblock %}
