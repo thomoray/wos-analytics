@@ -340,18 +340,24 @@ def protocols_register():
     if protocol_id in builtin_ids:
         return jsonify({"error": "Built-in protocols can't be edited here."}), 400
 
-    # Preserve an existing decoder_class on edit unless the caller supplies one.
+    # Preserve an existing decoder_class/event on edit unless the caller supplies one.
     existing = registry.get_config(protocol_id)
     if "decoder_class" in data:
         decoder_class = str(data["decoder_class"]).strip() or None
     else:
         decoder_class = existing.decoder_class if existing else None
 
+    if "event" in data:
+        event = str(data["event"]).strip() or None
+    else:
+        event = existing.event if existing else None
+
     cfg = ProtocolConfig(
         protocol_id=protocol_id,
         name=name,
         value_field=value_field,
         decoder_class=decoder_class,
+        event=event,
     )
     registry.register(cfg)
     registry.save_to_file(config.PROTOCOLS_FILE)
