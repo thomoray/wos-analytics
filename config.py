@@ -58,4 +58,16 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.labyrinth.LabyrinthDecoder",
     ),
+    ProtocolConfig(
+        protocol_id=12803,
+        name="State Personal Ranking",
+        value_field="score",
+        decoder_class="protocol.known.personal_ranking.StatePersonalRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=12804,
+        name="Cross-State Personal Ranking",
+        value_field="score",
+        decoder_class="protocol.known.personal_ranking.CrossStatePersonalRankingDecoder",
+    ),
 ]
