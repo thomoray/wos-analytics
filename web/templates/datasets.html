@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Datasets — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Datasets</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Browse a decoded protocol dataset as a plain ranked list. Need to compare
+  two datasets against each other instead? Use the <a href="/results">Calculator</a>.
+</p>
+
+{% if datasets %}
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Session</th>
+        <th>Protocol</th>
+        <th>Records</th>
+        <th>Captured</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in datasets %}
+      <tr>
+        <td class="mono" style="font-size:.75rem;">{{ d.session_id }}</td>
+        <td>{{ d.protocol_name }} <span class="text-muted mono">({{ d.protocol_id }})</span></td>
+        <td>{{ d.records | length }}</td>
+        <td class="text-muted" style="font-size:.8rem;">{{ d.captured_at | int | timestamp_to_str }}</td>
+        <td><a href="/dataset/{{ d.session_id }}/{{ d.protocol_id }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p class="text-muted">No datasets yet. Go to the <a href="/">Dashboard</a> to run a capture.</p>
+</div>
+{% endif %}
+{% endblock %}

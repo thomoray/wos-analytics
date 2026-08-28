@@ -29,7 +29,7 @@
         </td>
         <td>
           {% for pid in s.protocols_decoded %}
-            <span class="badge badge-blue">{{ pid }}</span>
+            <a href="/dataset/{{ s.session_id }}/{{ pid }}" class="badge badge-blue" style="text-decoration:none;">{{ pid }}</a>
           {% endfor %}
           {% if not s.protocols_decoded %}
             <span class="text-muted">none</span>

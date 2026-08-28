@@ -245,6 +245,48 @@ def discovery(session_id):
 
 
 # ------------------------------------------------------------------
+# Dataset viewer — browse a single decoded protocol dataset as a plain
+# ranked table, without the Calculator's requirement of a second dataset
+# to divide against.
+# ------------------------------------------------------------------
+
+@bp.route("/datasets")
+def datasets():
+    all_datasets = store.get_all_datasets()
+    sessions = store.list_sessions()
+    return render_template("datasets.html", datasets=all_datasets, sessions=sessions)
+
+
+@bp.route("/dataset/<session_id>/<int:protocol_id>")
+def dataset_view(session_id, protocol_id):
+    dataset = store.load_dataset(session_id, protocol_id)
+    if dataset is None:
+        return "Dataset not found", 404
+
+    cache = PlayerCache()
+    records = []
+    for r in dataset.records:
+        name = r.get("player_name") or ""
+        if not name:
+            cached = cache.get_name(r["player_id"])
+            if cached:
+                name = cached
+        records.append({**r, "player_name": name})
+
+    meta = store.load_meta(session_id)
+    q = request.args.get("q", "").strip()
+    return render_template(
+        "dataset_view.html",
+        dataset=dataset,
+        records=records,
+        meta=meta,
+        session_id=session_id,
+        protocol_id=protocol_id,
+        q=q,
+    )
+
+
+# ------------------------------------------------------------------
 # Results / calculator
 # ------------------------------------------------------------------
 

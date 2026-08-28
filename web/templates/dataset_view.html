@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ dataset.protocol_name }} — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>{{ dataset.protocol_name }}</h1>
+<div class="card flex gap-1" style="padding:.75rem 1.25rem; flex-wrap:wrap;">
+  {% if meta %}
+  <span class="badge badge-blue">{{ meta.event_name }}</span>
+  {% if meta.phase %}<span class="badge badge-orange">{{ meta.phase }}</span>{% endif %}
+  {% endif %}
+  <span class="mono text-muted" style="font-size:.75rem;">{{ session_id }}</span>
+  <span class="text-muted" style="font-size:.8rem;">protocol {{ protocol_id }}</span>
+  <span class="text-muted" style="font-size:.8rem; margin-left:auto;">
+    <a href="/discovery/{{ session_id }}">Discovery report</a> ·
+    <a href="/results?session_a={{ session_id }}&proto_a={{ protocol_id }}">Use in Calculator</a>
+  </span>
+</div>
+
+<div class="card">
+  <div class="flex" style="justify-content:space-between; margin-bottom:.75rem; gap:1rem;">
+    <input type="text" id="filter" placeholder="Filter by name or ID..." style="max-width:280px;"
+           oninput="applyFilter()" value="{{ q }}">
+    <span class="text-muted" style="font-size:.8rem;" id="count-label">{{ records | length }} records</span>
+  </div>
+
+  <table id="records-table">
+    <thead>
+      <tr>
+        <th style="width:4rem;">Rank</th>
+        <th>Player</th>
+        <th class="mono text-muted">ID</th>
+        <th class="text-right">{{ dataset.value_field or 'Value' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr data-search="{{ (r.player_name or '') | lower }} {{ r.player_id }}">
+        <td class="text-muted">{{ r.rank }}</td>
+        <td>{% if r.player_name %}{{ r.player_name }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        <td class="mono text-muted" style="font-size:.8rem;">{{ r.player_id }}</td>
+        <td class="text-right mono" style="font-weight:600;">{{ '{:,}'.format(r.value) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function applyFilter() {
+  const q = document.getElementById('filter').value.trim().toLowerCase();
+  const rows = document.querySelectorAll('#records-table tbody tr');
+  let visible = 0;
+  rows.forEach(row => {
+    const match = !q || row.dataset.search.includes(q);
+    row.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('count-label').textContent = visible + ' of ' + rows.length + ' records';
+}
+applyFilter();
+</script>
+{% endblock %}
