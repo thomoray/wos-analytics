@@ -34,6 +34,7 @@ class ADBCapture:
         self.adb_path = adb_path
         self._tcpdump_pid: str | None = None
         self._remote_pcap = config.REMOTE_PCAP_PATH
+        self._serial: str | None = None
 
     # ------------------------------------------------------------------
     # Connection helpers
@@ -63,7 +64,7 @@ class ADBCapture:
 
     def detect_interface(self) -> str:
         """Detect the active network interface on the device."""
-        return detect_game_interface(self.adb_path, port=config.GAME_PORT)
+        return detect_game_interface(self._base_args(), port=config.GAME_PORT)
 
     # ------------------------------------------------------------------
     # Capture lifecycle
@@ -129,10 +130,49 @@ class ADBCapture:
     # Internal helpers
     # ------------------------------------------------------------------
 
+    def _resolve_serial(self) -> str | None:
+        """Pick a target device serial, in case multiple are attached to adb.
+
+        MuMu can expose the same emulator instance under two adb entries
+        (e.g. `emulator-5554` and `127.0.0.1:<port>`), which makes bare
+        `adb shell ...` calls fail with "more than one device/emulator".
+        Pin a single serial for the life of this capture session instead.
+        """
+        if self._serial:
+            return self._serial
+        try:
+            result = subprocess.run(
+                [self.adb_path, "devices"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            lines = [l for l in result.stdout.splitlines() if l and not l.startswith("List")]
+            candidates = [
+                parts[0] for l in lines if len(parts := l.split()) >= 2 and parts[1] == "device"
+            ]
+            if candidates:
+                self._serial = candidates[0]
+                if len(candidates) > 1:
+                    logger.warning(
+                        "Multiple ADB devices attached (%s); using %s.",
+                        ", ".join(candidates), self._serial,
+                    )
+        except Exception as exc:
+            logger.warning("Failed to resolve ADB device serial: %s", exc)
+        return self._serial
+
+    def _base_args(self) -> list[str]:
+        """adb invocation prefix, pinned to a single device serial when known."""
+        serial = self._resolve_serial()
+        if serial:
+            return [self.adb_path, "-s", serial]
+        return [self.adb_path]
+
     def _run(self, args: list[str], timeout: int = 30) -> str:
         """Run an adb command and return stdout."""
         result = subprocess.run(
-            [self.adb_path] + args,
+            self._base_args() + args,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -142,7 +182,7 @@ class ADBCapture:
     def _shell(self, command: str, timeout: int = 30) -> str:
         """Run a shell command on the device and return stdout."""
         result = subprocess.run(
-            [self.adb_path, "shell", command],
+            self._base_args() + ["shell", command],
             capture_output=True,
             text=True,
             timeout=timeout,

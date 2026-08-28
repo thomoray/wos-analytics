@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 FALLBACK_INTERFACES = ["wlan0", "eth0", "rmnet0", "rmnet_data0"]
 
 
-def detect_game_interface(adb_path: str, port: int = 30101) -> str:
+def detect_game_interface(adb_args: list[str] | str, port: int = 30101) -> str:
     """
     Detect which network interface has an active connection to the game server.
 
@@ -18,9 +18,12 @@ def detect_game_interface(adb_path: str, port: int = 30101) -> str:
     2. Fall back to scanning `ip route get 1.1.1.1` to find the default interface.
     3. Fall back to the first interface in FALLBACK_INTERFACES that exists on the device.
     """
+    if isinstance(adb_args, str):
+        adb_args = [adb_args]
+
     # Try ip route first — fastest and most reliable on MuMu
     try:
-        result = _adb_shell(adb_path, "ip route get 1.1.1.1")
+        result = _adb_shell(adb_args, "ip route get 1.1.1.1")
         for part in result.split():
             if part == "dev":
                 idx = result.split().index("dev")
@@ -32,7 +35,7 @@ def detect_game_interface(adb_path: str, port: int = 30101) -> str:
 
     # Try ss to find an established connection on the game port
     try:
-        result = _adb_shell(adb_path, f"ss -tnp sport = :{port} or dport = :{port}")
+        result = _adb_shell(adb_args, f"ss -tnp sport = :{port} or dport = :{port}")
         for line in result.splitlines():
             if "ESTAB" in line:
                 # Extract local address, then resolve to interface
@@ -40,7 +43,7 @@ def detect_game_interface(adb_path: str, port: int = 30101) -> str:
                 if len(parts) >= 4:
                     local_addr = parts[3]
                     local_ip = local_addr.rsplit(":", 1)[0].strip("[]")
-                    iface = _ip_to_interface(adb_path, local_ip)
+                    iface = _ip_to_interface(adb_args, local_ip)
                     if iface:
                         logger.info("Detected interface via ss: %s", iface)
                         return iface
@@ -48,7 +51,7 @@ def detect_game_interface(adb_path: str, port: int = 30101) -> str:
         pass
 
     # Fall back to checking which interfaces exist
-    available = list_interfaces(adb_path)
+    available = list_interfaces(adb_args)
     for candidate in FALLBACK_INTERFACES:
         if candidate in available:
             logger.info("Using fallback interface: %s", candidate)
@@ -61,10 +64,10 @@ def detect_game_interface(adb_path: str, port: int = 30101) -> str:
     raise RuntimeError("Could not detect a suitable network interface on the device")
 
 
-def list_interfaces(adb_path: str) -> list[str]:
+def list_interfaces(adb_args: list[str]) -> list[str]:
     """Return all network interface names visible on the device."""
     try:
-        result = _adb_shell(adb_path, "ip link show")
+        result = _adb_shell(adb_args, "ip link show")
         interfaces = []
         for line in result.splitlines():
             if ": " in line and line[0].isdigit():
@@ -76,10 +79,10 @@ def list_interfaces(adb_path: str) -> list[str]:
         return []
 
 
-def _ip_to_interface(adb_path: str, ip: str) -> str | None:
+def _ip_to_interface(adb_args: list[str], ip: str) -> str | None:
     """Map a local IP address to its interface name."""
     try:
-        result = _adb_shell(adb_path, "ip addr show")
+        result = _adb_shell(adb_args, "ip addr show")
         current_iface = None
         for line in result.splitlines():
             line = line.strip()
@@ -92,9 +95,9 @@ def _ip_to_interface(adb_path: str, ip: str) -> str | None:
     return None
 
 
-def _adb_shell(adb_path: str, command: str) -> str:
+def _adb_shell(adb_args: list[str], command: str) -> str:
     result = subprocess.run(
-        [adb_path, "shell", command],
+        adb_args + ["shell", command],
         capture_output=True,
         text=True,
         timeout=10,
