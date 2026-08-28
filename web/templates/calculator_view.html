@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ calc.name }} — WOS Analytics{% endblock %}
+
+{% macro render_stages(stages, panel_id) %}
+<div class="variant-panel" id="{{ panel_id }}">
+  <div class="stage-tabs" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+    {% for stage in stages %}
+    <button type="button" class="stage-tab" data-stage="{{ panel_id }}-stage-{{ loop.index0 }}"
+            onclick="showStage('{{ panel_id }}', {{ loop.index0 }})">
+      {{ stage.name }}
+      <span class="stage-tab-total mono" data-stage-total="{{ panel_id }}-stage-{{ loop.index0 }}">0</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  {% for stage in stages %}
+  <div class="stage-panel" id="{{ panel_id }}-stage-{{ loop.index0 }}" style="display:{{ 'block' if loop.first else 'none' }};">
+    {% for group in stage.groups %}
+    <div class="card">
+      <h2>{{ group.title }}</h2>
+      <table>
+        <thead>
+          <tr><th>Item</th><th class="text-right mono" style="width:6rem;">Pts/unit</th><th style="width:8rem;">Qty</th><th class="text-right mono" style="width:9rem;">Points</th></tr>
+        </thead>
+        <tbody>
+          {% for item in group['items'] %}
+          <tr>
+            <td>{{ item.label }}</td>
+            <td class="text-right mono text-muted">{{ '{:,}'.format(item.points) }}</td>
+            <td><input type="number" class="qty-input" min="0" step="1" value="0" data-points="{{ item.points }}"></td>
+            <td class="text-right mono row-total">0</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="flex" style="justify-content:space-between; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem;">
+  <div>
+    <a href="/calculators" style="font-size:.8rem;">&larr; All calculators</a>
+    <h1 style="margin-top:.35rem; margin-bottom:0;">
+      {{ calc.name }}
+      <span class="badge badge-{{ 'blue' if category == 'Solo' else 'orange' }}" style="vertical-align:middle; margin-left:.5rem;">{{ category }}</span>
+    </h1>
+  </div>
+  <div class="card" style="margin-bottom:0; padding:.85rem 1.5rem; text-align:right;">
+    <div class="text-muted" style="font-size:.75rem;">Event Total</div>
+    <div id="grand-total" class="mono" style="font-size:1.6rem; font-weight:700; color:var(--accent-text);">0</div>
+  </div>
+</div>
+
+{% if calc.variants %}
+<div class="variant-tabs" style="display:flex; gap:.5rem; margin-bottom:1.25rem;">
+  {% for variant in calc.variants %}
+  <button type="button" class="btn {{ 'btn-primary' if loop.first else 'btn-secondary' }}" data-variant="variant-{{ variant.variant_id }}"
+          onclick="showVariant('variant-{{ variant.variant_id }}')">{{ variant.label }}</button>
+  {% endfor %}
+</div>
+{% for variant in calc.variants %}
+<div class="variant-wrap" id="variant-{{ variant.variant_id }}" style="display:{{ 'block' if loop.first else 'none' }};">
+  {{ render_stages(variant.stages, 'variant-' ~ variant.variant_id) }}
+</div>
+{% endfor %}
+{% else %}
+{{ render_stages(calc.stages, 'main') }}
+{% endif %}
+
+<button class="btn btn-secondary mt-1" onclick="resetAll()">Reset all quantities</button>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .stage-tab {
+    background: var(--card); border: 1px solid var(--card-border); color: var(--text-muted);
+    padding: .5rem 1rem; border-radius: 999px; font-size: .82rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: .5rem; transition: all .15s ease;
+  }
+  .stage-tab:hover { border-color: var(--accent); color: var(--text); }
+  .stage-tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .stage-tab-total { font-size: .75rem; opacity: .75; }
+</style>
+<script>
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+
+function recalcScope(scopeEl) {
+  if (!scopeEl) return 0;
+  let scopeTotal = 0;
+  scopeEl.querySelectorAll('.stage-panel').forEach(function(stagePanel) {
+    let stageTotal = 0;
+    stagePanel.querySelectorAll('.qty-input').forEach(function(input) {
+      const points = parseFloat(input.dataset.points) || 0;
+      const qty = parseFloat(input.value) || 0;
+      const rowTotal = points * qty;
+      stageTotal += rowTotal;
+      const cell = input.closest('tr').querySelector('.row-total');
+      if (cell) cell.textContent = fmt(rowTotal);
+    });
+    scopeTotal += stageTotal;
+    const badge = document.querySelector('[data-stage-total="' + stagePanel.id + '"]');
+    if (badge) badge.textContent = fmt(stageTotal);
+  });
+  return scopeTotal;
+}
+
+function activeScope() {
+  const wraps = document.querySelectorAll('.variant-wrap');
+  if (wraps.length === 0) {
+    // No variants for this event — a single panel, always active.
+    return document.querySelector('.variant-panel');
+  }
+  let visible = null;
+  wraps.forEach(function(v) {
+    if (v.style.display !== 'none') visible = v;
+  });
+  return visible;
+}
+
+function recalcAll() {
+  const scope = activeScope();
+  const total = recalcScope(scope);
+  document.getElementById('grand-total').textContent = fmt(total);
+}
+
+function showStage(panelId, index) {
+  const panel = document.getElementById(panelId);
+  panel.querySelectorAll('.stage-panel').forEach(function(p, i) {
+    p.style.display = (i === index) ? 'block' : 'none';
+  });
+  panel.querySelectorAll('.stage-tab').forEach(function(t, i) {
+    t.classList.toggle('active', i === index);
+  });
+}
+
+function showVariant(variantId) {
+  document.querySelectorAll('.variant-wrap').forEach(function(v) {
+    v.style.display = (v.id === variantId) ? 'block' : 'none';
+  });
+  document.querySelectorAll('[data-variant]').forEach(function(btn) {
+    const isActive = btn.dataset.variant === variantId;
+    btn.classList.toggle('btn-primary', isActive);
+    btn.classList.toggle('btn-secondary', !isActive);
+  });
+  recalcAll();
+}
+
+function resetAll() {
+  activeScope().querySelectorAll('.qty-input').forEach(function(input) { input.value = 0; });
+  recalcAll();
+}
+
+document.addEventListener('input', function(e) {
+  if (e.target.classList.contains('qty-input')) recalcAll();
+});
+
+// Mark the first stage tab active in each panel, then compute initial totals.
+document.querySelectorAll('.variant-panel').forEach(function(panel) {
+  const firstTab = panel.querySelector('.stage-tab');
+  if (firstTab) firstTab.classList.add('active');
+});
+recalcAll();
+</script>
+{% endblock %}

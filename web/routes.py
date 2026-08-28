@@ -12,6 +12,7 @@ import config
 from capture.adb_capture import ADBCapture
 from storage import settings as app_settings
 from calculator.metrics import MetricsCalculator
+from calculator.event_data import EVENT_CALCULATORS
 from protocol.registry import registry, ProtocolConfig
 from storage.snapshot import SnapshotStore
 from storage.player_cache import PlayerCache
@@ -324,6 +325,36 @@ def alliance_detail(alliance_id):
         alliance_id=alliance_id,
         leader_cached_name=leader_cached_name,
     )
+
+
+# ------------------------------------------------------------------
+# Event point calculators — per-event stage calculators built from a
+# community spreadsheet, grouped by category (events.json is the source
+# of truth for Solo vs Alliance, not any assumption baked into the data).
+# ------------------------------------------------------------------
+
+def _event_category(event_id: str) -> str:
+    events = _load_events()
+    match = next((e for e in events if e["id"] == event_id), None)
+    return match["category"] if match else "Other"
+
+
+@bp.route("/calculators")
+def calculators():
+    grouped: dict[str, list[dict]] = {}
+    for calc in EVENT_CALCULATORS:
+        category = _event_category(calc["event_id"])
+        grouped.setdefault(category, []).append(calc)
+    return render_template("calculators.html", grouped=grouped)
+
+
+@bp.route("/calculator/<event_id>")
+def calculator_view(event_id):
+    calc = next((c for c in EVENT_CALCULATORS if c["event_id"] == event_id), None)
+    if calc is None:
+        return "Calculator not found", 404
+    category = _event_category(event_id)
+    return render_template("calculator_view.html", calc=calc, category=category)
 
 
 # ------------------------------------------------------------------

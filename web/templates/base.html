@@ -4,89 +4,237 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}WOS Analytics{% endblock %}</title>
+  <script>
+    // Applied before paint to avoid a flash of the wrong theme.
+    (function() {
+      var saved = localStorage.getItem('wos-theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <style>
+    :root {
+      --bg: #f6f7fb;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-border: #e6e8f0;
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --text: #23262f;
+      --text-muted: #8a8fa3;
+      --text-faint: #b3b7c6;
+      --accent: #6366f1;
+      --accent-soft: #eef0ff;
+      --accent-text: #4f46e5;
+      --green: #16a34a;
+      --green-soft: #ecfdf3;
+      --orange: #d97706;
+      --orange-soft: #fff7ed;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --blue: #2563eb;
+      --blue-soft: #eff4ff;
+      --shadow-sm: 0 1px 2px rgba(23, 24, 40, 0.04), 0 1px 1px rgba(23, 24, 40, 0.03);
+      --shadow-md: 0 4px 16px rgba(23, 24, 40, 0.06), 0 1px 3px rgba(23, 24, 40, 0.04);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --input-bg: #ffffff;
+      --row-hover: #f8f9fd;
+      --table-head: #fafafd;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #14151d;
+      --bg-elevated: #1a1c26;
+      --card: #1c1e29;
+      --card-border: #2a2d3c;
+      --nav-bg: rgba(20, 21, 29, 0.85);
+      --text: #e7e8f0;
+      --text-muted: #8b8fa3;
+      --text-faint: #5c6079;
+      --accent: #818cf8;
+      --accent-soft: #262a45;
+      --accent-text: #a5b4fc;
+      --green: #4ade80;
+      --green-soft: #16321f;
+      --orange: #fb923c;
+      --orange-soft: #35240f;
+      --red: #f87171;
+      --red-soft: #3a1a1a;
+      --blue: #60a5fa;
+      --blue-soft: #1a2740;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --input-bg: #14151d;
+      --row-hover: #21232f;
+      --table-head: #191b25;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e0e0e0; min-height: 100vh; }
-    a { color: #5b9bd5; text-decoration: none; }
+
+    html { color-scheme: light dark; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .2s ease, color .2s ease;
+    }
+
+    a { color: var(--accent-text); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    nav { background: #1a1d27; border-bottom: 1px solid #2a2d3a; padding: 0 1.5rem; display: flex; align-items: center; gap: 2rem; height: 52px; }
-    nav .brand { font-weight: 700; font-size: 1.1rem; color: #fff; letter-spacing: .03em; }
-    nav a { color: #aaa; font-size: .9rem; }
-    nav a:hover { color: #fff; text-decoration: none; }
+    nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav .brand { font-weight: 700; font-size: 1.05rem; color: var(--text); letter-spacing: .01em; }
+    nav a.nav-link { color: var(--text-muted); font-size: .875rem; font-weight: 500; padding: .3rem 0; border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease; }
+    nav a.nav-link:hover { color: var(--text); text-decoration: none; }
+    nav a.nav-link.active { color: var(--accent-text); border-bottom-color: var(--accent); }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
-    h1 { font-size: 1.4rem; margin-bottom: 1rem; color: #fff; }
-    h2 { font-size: 1.1rem; margin-bottom: .75rem; color: #ddd; }
+    .theme-toggle {
+      appearance: none; border: 1px solid var(--card-border); background: var(--card);
+      color: var(--text-muted); border-radius: 999px; width: 36px; height: 36px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 1rem; transition: transform .15s ease, background-color .15s ease;
+    }
+    .theme-toggle:hover { transform: translateY(-1px); color: var(--text); }
 
-    .card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
+    h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.1rem; color: var(--text); letter-spacing: -.01em; }
+    h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: .8rem; color: var(--text); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow-sm);
+      transition: background-color .2s ease, border-color .2s ease;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: .875rem; }
-    th { background: #1e2130; color: #aaa; font-weight: 600; text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #2a2d3a; }
-    td { padding: .45rem .75rem; border-bottom: 1px solid #1e2130; }
+    th { background: var(--table-head); color: var(--text-muted); font-weight: 600; text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--card-border); }
+    th:first-child { border-top-left-radius: var(--radius-sm); }
+    th:last-child { border-top-right-radius: var(--radius-sm); }
+    td { padding: .5rem .8rem; border-bottom: 1px solid var(--card-border); }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #1e2130; }
+    tr:hover td { background: var(--row-hover); }
 
-    .badge { display: inline-block; padding: .15rem .5rem; border-radius: 4px; font-size: .75rem; font-weight: 600; }
-    .badge-blue { background: #1e3a5f; color: #5b9bd5; }
-    .badge-green { background: #1a3a2a; color: #4caf80; }
-    .badge-orange { background: #3a2a1a; color: #e09050; }
-    .badge-red { background: #3a1a1a; color: #e05050; }
+    .badge { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 600; }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-orange { background: var(--orange-soft); color: var(--orange); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
 
-    .btn { display: inline-block; padding: .5rem 1.1rem; border-radius: 6px; border: none; cursor: pointer; font-size: .875rem; font-weight: 600; transition: opacity .15s; }
-    .btn:hover { opacity: .85; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-secondary { background: #374151; color: #ddd; }
-    .btn:disabled { opacity: .4; cursor: default; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+      padding: .55rem 1.15rem; border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+      font-size: .875rem; font-weight: 600; transition: transform .12s ease, opacity .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover { opacity: .92; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text); border-color: var(--card-border); }
+    .btn:disabled { opacity: .4; cursor: default; transform: none; }
 
     select, input[type=text], input[type=number] {
-      background: #111827; border: 1px solid #374151; color: #e0e0e0;
-      border-radius: 6px; padding: .4rem .7rem; font-size: .875rem; width: 100%;
+      background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text);
+      border-radius: var(--radius-sm); padding: .5rem .75rem; font-size: .875rem; width: 100%;
+      transition: border-color .15s ease, box-shadow .15s ease;
     }
-    select:focus, input:focus { outline: 2px solid #2563eb; }
+    select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
     .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: .4rem; }
-    .dot-idle { background: #555; }
-    .dot-capturing { background: #e09050; animation: pulse 1s infinite; }
-    .dot-processing { background: #5b9bd5; animation: pulse .7s infinite; }
-    .dot-complete { background: #4caf80; }
-    .dot-error { background: #e05050; }
+    .dot-idle { background: var(--text-faint); }
+    .dot-capturing { background: var(--orange); animation: pulse 1s infinite; }
+    .dot-processing { background: var(--blue); animation: pulse .7s infinite; }
+    .dot-complete { background: var(--green); }
+    .dot-error { background: var(--red); }
 
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
     .form-row { display: grid; gap: .75rem; margin-bottom: .75rem; }
     .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
     .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
-    label { display: block; font-size: .8rem; color: #888; margin-bottom: .3rem; }
+    label { display: block; font-size: .78rem; color: var(--text-muted); margin-bottom: .35rem; font-weight: 500; }
 
-    .alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: .875rem; }
-    .alert-error { background: #3a1a1a; border: 1px solid #e05050; color: #e05050; }
-    .alert-success { background: #1a3a2a; border: 1px solid #4caf80; color: #4caf80; }
+    .alert { padding: .8rem 1.05rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: .875rem; }
+    .alert-error { background: var(--red-soft); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); color: var(--red); }
+    .alert-success { background: var(--green-soft); border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); color: var(--green); }
 
-    .mono { font-family: monospace; font-size: .8rem; }
-    .text-muted { color: #666; }
+    .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: .8rem; }
+    .text-muted { color: var(--text-muted); }
     .text-right { text-align: right; }
     .mt-1 { margin-top: .5rem; }
     .mt-2 { margin-top: 1rem; }
     .gap-1 { gap: .5rem; }
     .flex { display: flex; align-items: center; }
+
+    @media (max-width: 800px) {
+      nav { gap: 1rem; padding: 0 1rem; overflow-x: auto; }
+      .container { padding: 1.25rem 1rem 2.5rem; }
+    }
   </style>
 </head>
 <body>
   <nav>
     <span class="brand">⚡ WOS Analytics</span>
-    <a href="/">Dashboard</a>
-    <a href="/history">History</a>
-    <a href="/datasets">Datasets</a>
-    <a href="/alliances">Alliances</a>
-    <a href="/results">Calculator</a>
-    <a href="/protocols">Protocols</a>
-    <a href="/settings" style="margin-left:auto;">⚙ Settings</a>
+    <a class="nav-link" href="/">Dashboard</a>
+    <a class="nav-link" href="/history">History</a>
+    <a class="nav-link" href="/datasets">Datasets</a>
+    <a class="nav-link" href="/alliances">Alliances</a>
+    <a class="nav-link" href="/calculators">Calculators</a>
+    <a class="nav-link" href="/results">Compare</a>
+    <a class="nav-link" href="/protocols">Protocols</a>
+    <span style="margin-left:auto; display:flex; align-items:center; gap:.9rem;">
+      <a class="nav-link" href="/settings">⚙ Settings</a>
+      <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </span>
   </nav>
   <div class="container">
     {% block content %}{% endblock %}
   </div>
+  <script>
+    function updateThemeIcon() {
+      var theme = document.documentElement.getAttribute('data-theme');
+      document.getElementById('theme-icon').textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      var current = document.documentElement.getAttribute('data-theme');
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('wos-theme', next); } catch (e) {}
+      updateThemeIcon();
+    }
+    function markActiveNavLink() {
+      var path = window.location.pathname;
+      document.querySelectorAll('nav a.nav-link').forEach(function(a) {
+        var href = a.getAttribute('href');
+        if (href === '/' ? path === '/' : path.indexOf(href) === 0) {
+          a.classList.add('active');
+        }
+      });
+    }
+    updateThemeIcon();
+    markActiveNavLink();
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

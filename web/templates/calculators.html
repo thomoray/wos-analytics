@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Calculators — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Event Calculators</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1.5rem;">
+  Plan out point totals for each event's stages before you spend resources.
+  Categorized by event type, as defined in the events catalog.
+</p>
+
+{% for category, calcs in grouped.items() %}
+<h2 style="margin-top:1.5rem;">{{ category }}</h2>
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:1rem; margin-bottom:.5rem;">
+  {% for calc in calcs %}
+  <a href="/calculator/{{ calc.event_id }}" class="card" style="display:block; text-decoration:none; transition: transform .15s ease, box-shadow .15s ease;"
+     onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-md)';"
+     onmouseout="this.style.transform=''; this.style.boxShadow='';">
+    <div style="font-weight:600; color:var(--text); margin-bottom:.35rem;">{{ calc.name }}</div>
+    <div class="text-muted" style="font-size:.8rem;">
+      {% if calc.variants %}
+        {{ calc.variants | length }} variants
+      {% else %}
+        {{ calc.stages | length }} stages
+      {% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}
