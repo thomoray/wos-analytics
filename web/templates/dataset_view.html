@@ -43,7 +43,15 @@
       {% for r in records %}
       <tr data-search="{{ (r.player_name or '') | lower }} {{ r.player_id }}">
         <td class="text-muted">{{ r.rank }}</td>
-        <td>{% if r.player_name %}{{ r.player_name }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        <td>
+          {% if r.player_name and entity_label == 'Alliance' %}
+            <a href="/alliance/{{ r.player_id }}">{{ r.player_name }}</a>
+          {% elif r.player_name %}
+            {{ r.player_name }}
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
         <td class="mono text-muted" style="font-size:.8rem;">{{ r.player_id }}</td>
         <td class="text-right mono" style="font-weight:600;">{{ '{:,}'.format(r.value) }}</td>
       </tr>

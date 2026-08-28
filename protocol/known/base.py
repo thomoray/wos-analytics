@@ -1,6 +1,6 @@
 """Base class for all protocol decoders."""
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from protocol.frame_decoder import RawFrame
 
 logger = logging.getLogger(__name__)
@@ -13,6 +13,7 @@ class PlayerRecord:
     value: int       # Generic numeric value: power, score, etc.
     rank: int = 0    # Assigned after sorting
     source_protocol: int = 0
+    extra: dict = field(default_factory=dict)  # optional decoder-specific metadata (e.g. leader_name, capacity)
 
 
 class BaseDecoder:

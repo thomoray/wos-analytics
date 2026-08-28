@@ -294,6 +294,39 @@ def dataset_view(session_id, protocol_id):
 
 
 # ------------------------------------------------------------------
+# Alliance browser — everything learned about alliances from Alliance
+# Detail (5138) and Alliance Roster (5123) captures.
+# ------------------------------------------------------------------
+
+@bp.route("/alliances")
+def alliances():
+    entries = sorted(
+        AllianceCache().get_all(),
+        key=lambda e: e.get("values", {}).get("320201", {}).get("value", 0),
+        reverse=True,
+    )
+    return render_template("alliances.html", entries=entries)
+
+
+@bp.route("/alliance/<int:alliance_id>")
+def alliance_detail(alliance_id):
+    entry = AllianceCache().get(alliance_id)
+    if entry is None:
+        return "Alliance not found — view its detail page in-game while capturing to learn it", 404
+
+    player_cache = PlayerCache()
+    leader_rid = entry.get("leader_rid")
+    leader_cached_name = player_cache.get_name(leader_rid) if leader_rid else None
+
+    return render_template(
+        "alliance_detail.html",
+        entry=entry,
+        alliance_id=alliance_id,
+        leader_cached_name=leader_cached_name,
+    )
+
+
+# ------------------------------------------------------------------
 # Results / calculator
 # ------------------------------------------------------------------
 

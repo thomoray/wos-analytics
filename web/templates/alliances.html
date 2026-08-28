@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Alliances — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Alliances</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Everything learned from Alliance Detail views — tap into an alliance's info page
+  in-game while capturing to add more.
+</p>
+
+{% if entries %}
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Tag</th>
+        <th class="text-right">Power</th>
+        <th class="text-right">Members</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.alliance_name or '—' }}</td>
+        <td class="mono text-muted">{{ e.tag or '—' }}</td>
+        <td class="text-right mono">
+          {% set power = e['values'].get('320201', {}).get('value') %}
+          {{ '{:,}'.format(power) if power else '—' }}
+        </td>
+        <td class="text-right mono">
+          {% if e.member_count %}{{ e.member_count }}{% if e.capacity %}/{{ e.capacity }}{% endif %}{% else %}—{% endif %}
+        </td>
+        <td><a href="/alliance/{{ e.alliance_id }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p class="text-muted">No alliances learned yet. Tap into an alliance's detail page in-game while capturing.</p>
+</div>
+{% endif %}
+{% endblock %}

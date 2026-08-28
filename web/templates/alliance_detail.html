@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.alliance_name }} — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>{{ entry.alliance_name }} {% if entry.tag %}<span class="text-muted mono" style="font-size:1rem;">[{{ entry.tag }}]</span>{% endif %}</h1>
+<p class="mono text-muted" style="font-size:.75rem; margin-bottom:1rem;">alliance id {{ alliance_id }}</p>
+
+<div class="card">
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;">
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">Power</div>
+      <div style="font-size:1.3rem; font-weight:700;">
+        {% set power = entry['values'].get('320201', {}).get('value') %}
+        {{ '{:,}'.format(power) if power else '—' }}
+      </div>
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">Kills</div>
+      <div style="font-size:1.3rem; font-weight:700;">
+        {% set kills = entry['values'].get('320202', {}).get('value') %}
+        {{ '{:,}'.format(kills) if kills else '—' }}
+      </div>
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">Members</div>
+      <div style="font-size:1.3rem; font-weight:700;">
+        {% if entry.member_count %}{{ entry.member_count }}{% if entry.capacity %} / {{ entry.capacity }}{% endif %}{% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Leader</h2>
+  {% if entry.leader_name %}
+  <p>
+    {{ entry.leader_name }}
+    <span class="mono text-muted" style="font-size:.8rem;">(rid {{ entry.leader_rid }})</span>
+  </p>
+  {% else %}
+  <p class="text-muted">Unknown</p>
+  {% endif %}
+</div>
+
+{% if entry.announcement %}
+<div class="card">
+  <h2>Announcement</h2>
+  <p style="white-space:pre-wrap; font-size:.9rem;">{{ entry.announcement }}</p>
+</div>
+{% endif %}
+
+{% if entry.description %}
+<div class="card">
+  <h2>Description</h2>
+  <p style="white-space:pre-wrap; font-size:.9rem;">{{ entry.description }}</p>
+</div>
+{% endif %}
+{% endblock %}

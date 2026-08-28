@@ -43,6 +43,8 @@ class AllianceCache:
                     "value": rec.value,
                     "observed_at": now,
                 }
+            if rec.extra:
+                entry.update(rec.extra)
             entry["last_seen"] = now
         self._save()
 
