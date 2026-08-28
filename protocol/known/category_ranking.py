@@ -7,6 +7,8 @@ them.
 
 Confirmed category codes (request tag 0), verified against a live capture by
 matching Cookie's and MDM's exact on-screen scores for each tab:
+  1  = Alliance Power   (alliance-scoped rids — see caveat below)
+  2  = Alliance Kills   (alliance-scoped rids)
   3  = Personal Power
   4  = Kill Count
   6  = Exploration Stage
@@ -17,15 +19,24 @@ matching Cookie's and MDM's exact on-screen scores for each tab:
   20 = The Labyrinth (total stages)
   29 = Total Expert Power
 
-Two more category codes (1, 5) were observed but not identified against any
-screenshot — category 1 uses alliance-scoped rids (not player rids) and a
-score too small to be Alliance Power; category 5 returned a suspicious
-constant (80) for every player. Left undecoded.
+Category 5 was also observed but not identified against any screenshot — it
+returned a suspicious constant (80) for every player. Left undecoded.
 
-Response record structure matches the 12803/12804 family:
+Response record structure matches the 12803/12804 family, with one wrinkle:
   fields(body)[1] -> records blob
   Each record: tag 0 = rid (4-byte LE blob), tag 1 = detail blob:
-    byte 0 = 0x04 marker, bytes 1-4 = score (LE u32), bytes 5-8 = timestamp
+    byte 0     = value width in bytes (variable — see below)
+    bytes 1..N = score, N-byte LE (N = the width byte)
+    remaining  = timestamp
+
+The width byte is not a fixed marker: it's 4 for stats that fit in a u32
+(all the personal categories), but 8 for Alliance Power, which needs the
+extra range. An earlier version of this decoder hardcoded a 4-byte read and
+silently truncated Alliance Power for any alliance over ~4.3B — reading the
+declared width instead fixed that; verified HONOR's alliance power decodes
+to 39,923,996,462 here versus 39,924,013,677 seen moments earlier via the
+Alliance Detail response (protocol 5138) — the small residual gap is real
+in-game growth between the two captures, not a decoding error.
 
 Since every category shares wire protocol_id 3202, each decoder below
 overrides decode_all() to first map session_id -> category from the paired
@@ -62,9 +73,12 @@ class _CategoryRankingDecoder(BaseDecoder):
             try:
                 rid = number(item[0])
                 detail = item[1]
-                if not isinstance(detail, bytes) or len(detail) < 5:
+                if not isinstance(detail, bytes) or len(detail) < 1:
                     continue
-                score = int.from_bytes(detail[1:5], "little")
+                width = detail[0]  # value width in bytes: 4 for most stats, 8 for large ones (e.g. alliance power)
+                if width < 1 or len(detail) < 1 + width:
+                    continue
+                score = int.from_bytes(detail[1:1 + width], "little")
                 if rid > 0 and score > 0:
                     results.append(PlayerRecord(player_id=rid, player_name="", value=score))
             except (KeyError, TypeError):
@@ -73,20 +87,42 @@ class _CategoryRankingDecoder(BaseDecoder):
 
     def decode_all(self, frames: list[RawFrame]) -> list[PlayerRecord]:
         # Map session_id -> category selected by the client's paired request.
+        # Some connections encode the session tag as a blob rather than an
+        # inline int (frame_decoder.py sets session_id = -1 for those), so
+        # every request on such a connection collides on the same key here —
+        # those are tracked separately and matched to responses by strict
+        # per-protocol order instead (mirroring decode_all_streams()'s own
+        # order-based fallback, which already lined up each such response's
+        # protocol_type with its paired request in the same relative order).
         session_category: dict[int, int] = {}
+        ordered_unresolved_categories: list[int] = []
         for frame in frames:
             if frame.protocol_type != self.PROTOCOL_ID or frame.is_response or frame.is_push:
                 continue
             try:
-                session_category[frame.session_id] = number(fields(frame.body)[0])
+                category = number(fields(frame.body)[0])
             except (KeyError, TypeError, IndexError):
                 continue
+            if frame.session_id > 0:
+                session_category[frame.session_id] = category
+            else:
+                ordered_unresolved_categories.append(category)
 
         seen_ids: dict[int, PlayerRecord] = {}
+        unresolved_idx = 0
         for frame in frames:
             if not (frame.is_response and frame.protocol_type == self.PROTOCOL_ID):
                 continue
-            if session_category.get(frame.session_id) != self.CATEGORY:
+            if frame.session_id > 0:
+                category = session_category.get(frame.session_id)
+            else:
+                category = (
+                    ordered_unresolved_categories[unresolved_idx]
+                    if unresolved_idx < len(ordered_unresolved_categories)
+                    else None
+                )
+                unresolved_idx += 1
+            if category != self.CATEGORY:
                 continue
             try:
                 for rec in self.decode(frame):
@@ -101,6 +137,14 @@ class _CategoryRankingDecoder(BaseDecoder):
             rec.rank = i
             rec.source_protocol = self.PROTOCOL_ID
         return result
+
+
+class AlliancePowerRankingDecoder(_CategoryRankingDecoder):
+    CATEGORY = 1
+
+
+class AllianceKillsRankingDecoder(_CategoryRankingDecoder):
+    CATEGORY = 2
 
 
 class PersonalPowerRankingDecoder(_CategoryRankingDecoder):

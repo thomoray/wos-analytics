@@ -75,6 +75,18 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
     # not the wire protocol_id. These synthetic IDs (320200 + category code) give
     # each tab its own registry entry; see protocol/known/category_ranking.py.
     ProtocolConfig(
+        protocol_id=320201,
+        name="Alliance Power",
+        value_field="power",
+        decoder_class="protocol.known.category_ranking.AlliancePowerRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320202,
+        name="Alliance Kills",
+        value_field="kills",
+        decoder_class="protocol.known.category_ranking.AllianceKillsRankingDecoder",
+    ),
+    ProtocolConfig(
         protocol_id=320203,
         name="Personal Power",
         value_field="power",
