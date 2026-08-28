@@ -46,6 +46,13 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         entity_label="Alliance",
     ),
     ProtocolConfig(
+        protocol_id=5123,
+        name="Alliance Roster",
+        value_field="rank",  # R1-R5 alliance leadership tier
+        decoder_class="protocol.known.alliance_roster.AllianceRosterDecoder",
+        event="Leaderboard",
+    ),
+    ProtocolConfig(
         protocol_id=5404,
         name="Alliance Power Rankings",
         value_field="power",
