@@ -1,10 +1,12 @@
 """
-Decoders for protocols 12803 / 12804 — Personal Ranking family.
+Decoder for protocol 12804 — Cross-State Personal Ranking.
 
-  12803 — State Personal Ranking (Stage Ranking / Total Ranking tabs):
-    single-state leaderboard.
-  12804 — Cross-State Personal Ranking (Personal Ranking tab):
-    leaderboard spanning multiple states.
+Leaderboard spanning multiple states. (12803, the same wire-format sibling
+used for the State Personal Ranking / stage-tab screens, is stage-aware —
+see protocol/known/koi_stage_ranking.py instead. It used to live here as
+StatePersonalRankingDecoder, but that decoder globally deduped by rid
+across every stage tab in a capture, silently blending unrelated stages
+into one meaningless score whenever more than one tab was viewed.)
 
 Response body structure (after unpack_sproto + envelope strip):
   fields(body)[1] → records blob
@@ -12,11 +14,11 @@ Response body structure (after unpack_sproto + envelope strip):
     byte 0     = value width in bytes (usually 4; wider for very large values
                  — see protocol.known.category_ranking for a confirmed case)
     bytes 1..N = score, N-byte LE (N = the width byte)
-    remaining  = last_updated (LE u32 timestamp), then state_id on 12804 only
+    remaining  = last_updated (LE u32 timestamp), then state_id
 
 Verified against a live King of Icefield capture — decoded rid/score/state
-for the top 6 entries of both screens matched the in-game display exactly
-(rank 1 "MDM", rid 67124893, score 90,574,259, state 1755).
+for the top 6 entries matched the in-game display exactly (rank 1 "MDM",
+rid 67124893, score 90,574,259, state 1755).
 """
 import logging
 
@@ -27,8 +29,8 @@ from protocol.sproto_decoder import fields, records, number
 logger = logging.getLogger(__name__)
 
 
-class _PersonalRankingDecoder(BaseDecoder):
-    """Shared logic for the personal ranking protocols (12803, 12804)."""
+class CrossStatePersonalRankingDecoder(BaseDecoder):
+    PROTOCOL_ID = 12804
 
     def decode(self, frame: RawFrame) -> list[PlayerRecord]:
         response_fields = fields(frame.body)
@@ -52,11 +54,3 @@ class _PersonalRankingDecoder(BaseDecoder):
                 continue
         logger.debug("Protocol %d: decoded %d personal ranking records", self.PROTOCOL_ID, len(results))
         return results
-
-
-class StatePersonalRankingDecoder(_PersonalRankingDecoder):
-    PROTOCOL_ID = 12803
-
-
-class CrossStatePersonalRankingDecoder(_PersonalRankingDecoder):
-    PROTOCOL_ID = 12804

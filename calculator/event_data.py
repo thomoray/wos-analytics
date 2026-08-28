@@ -105,6 +105,7 @@ EVENT_CALCULATORS = [
         "stages": [
             {
                 "name": "Stage 1",
+                "capture_protocol_id": 1280301,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Use 1 Fire Crystal", "points": 2000},
@@ -118,6 +119,7 @@ EVENT_CALCULATORS = [
             },
             {
                 "name": "Stage 2",
+                "capture_protocol_id": 1280302,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Use 1 Fire Crystal", "points": 2000},
@@ -136,6 +138,7 @@ EVENT_CALCULATORS = [
             },
             {
                 "name": "Stage 3",
+                "capture_protocol_id": 1280303,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Pet Advancement Score +1", "points": 50},
@@ -153,6 +156,7 @@ EVENT_CALCULATORS = [
             },
             {
                 "name": "Stage 4",
+                "capture_protocol_id": 1280304,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Use 1 Widget of any Hero Exclusive Gear", "points": 8000},
@@ -166,6 +170,7 @@ EVENT_CALCULATORS = [
             },
             {
                 "name": "Stage 5",
+                "capture_protocol_id": 1280305,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Use 1 Widget of any Hero Exclusive Gear", "points": 8000},
@@ -180,6 +185,7 @@ EVENT_CALCULATORS = [
             },
             {
                 "name": "Stage 6",
+                "capture_protocol_id": 1280306,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Raise Chief Gear Score by 1", "points": 36},
@@ -190,6 +196,7 @@ EVENT_CALCULATORS = [
             },
             {
                 "name": "Stage 7",
+                "capture_protocol_id": 1280307,
                 "groups": [
                     {"title": "Actions", "items": [
                         {"label": "Pet Advancement Score +1", "points": 50},

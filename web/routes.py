@@ -4,6 +4,7 @@ import logging
 import pathlib
 import threading
 import time
+import unicodedata
 from datetime import datetime
 
 from flask import Blueprint, jsonify, render_template, request, redirect, url_for
@@ -348,13 +349,81 @@ def calculators():
     return render_template("calculators.html", grouped=grouped)
 
 
+def _normalize_name(name: str) -> str:
+    """Fold accents/stylized Unicode (e.g. "Cookiê" -> "cookie") so a plainly
+    typed display name still matches decorated in-game names."""
+    stripped = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    return stripped.strip().lower()
+
+
+def _calc_stages(calc: dict) -> list[dict]:
+    """Flatten an event calculator's stages regardless of whether it uses
+    the plain `stages` shape or the `variants` (e.g. Hall of Chief) shape."""
+    if calc.get("variants"):
+        return [s for v in calc["variants"] for s in v["stages"]]
+    return calc.get("stages", [])
+
+
 @bp.route("/calculator/<event_id>")
 def calculator_view(event_id):
     calc = next((c for c in EVENT_CALCULATORS if c["event_id"] == event_id), None)
     if calc is None:
         return "Calculator not found", 404
     category = _event_category(event_id)
-    return render_template("calculator_view.html", calc=calc, category=category)
+
+    has_capture_support = any(s.get("capture_protocol_id") for s in _calc_stages(calc))
+    matching_sessions = []
+    if has_capture_support:
+        matching_sessions = [s for s in store.list_sessions() if s.event_id == event_id]
+
+    return render_template(
+        "calculator_view.html",
+        calc=calc,
+        category=category,
+        has_capture_support=has_capture_support,
+        matching_sessions=matching_sessions,
+    )
+
+
+@bp.route("/calculator/<event_id>/current-score")
+def calculator_current_score(event_id):
+    """Look up the configured player's captured score for each stage of this
+    event that has a capture_protocol_id, for one specific session."""
+    calc = next((c for c in EVENT_CALCULATORS if c["event_id"] == event_id), None)
+    if calc is None:
+        return jsonify({"error": "Calculator not found"}), 404
+
+    session_id = request.args.get("session_id", "").strip()
+    if not session_id:
+        return jsonify({"error": "session_id is required"}), 400
+
+    player_name = app_settings.get("player_name") or ""
+    if not player_name:
+        return jsonify({"error": "Set your display name under Settings first."}), 400
+
+    cache = PlayerCache()
+    target = _normalize_name(player_name)
+    rid = next(
+        (int(e["player_id"]) for e in cache.get_all()
+         if _normalize_name(e.get("player_name", "")) == target),
+        None,
+    )
+    if rid is None:
+        return jsonify({"error": f'"{player_name}" not found in the player cache yet.'}), 404
+
+    scores = {}
+    for stage in _calc_stages(calc):
+        pid = stage.get("capture_protocol_id")
+        if not pid:
+            continue
+        dataset = store.load_dataset(session_id, pid)
+        if dataset is None:
+            continue
+        rec = next((r for r in dataset.records if r["player_id"] == rid), None)
+        if rec:
+            scores[stage["name"]] = rec["value"]
+
+    return jsonify({"player_name": player_name, "rid": rid, "scores": scores})
 
 
 # ------------------------------------------------------------------
@@ -499,8 +568,13 @@ def protocols_delete(protocol_id):
 def settings():
     saved = False
     if request.method == "POST":
-        adb_path = request.form.get("adb_path", "").strip() or config.ADB_PATH
-        app_settings.save({"adb_path": adb_path})
+        updates = {}
+        if "adb_path" in request.form:
+            updates["adb_path"] = request.form.get("adb_path", "").strip() or config.ADB_PATH
+        if "player_name" in request.form:
+            updates["player_name"] = request.form.get("player_name", "").strip()
+        if updates:
+            app_settings.save(updates)
         saved = True
 
     current = app_settings.all_settings()

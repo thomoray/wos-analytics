@@ -14,7 +14,12 @@
   </div>
 
   {% for stage in stages %}
-  <div class="stage-panel" id="{{ panel_id }}-stage-{{ loop.index0 }}" style="display:{{ 'block' if loop.first else 'none' }};">
+  <div class="stage-panel" id="{{ panel_id }}-stage-{{ loop.index0 }}" data-stage-name="{{ stage.name }}"
+       style="display:{{ 'block' if loop.first else 'none' }};">
+    <div class="current-score-banner card" style="display:none; padding:.85rem 1.25rem; background:var(--accent-soft); border-color:var(--accent);">
+      <span class="text-muted" style="font-size:.8rem;">Current captured score for this stage</span>
+      <span class="current-score-value mono" style="font-weight:700; margin-left:.5rem; color:var(--accent-text);"></span>
+    </div>
     {% for group in stage.groups %}
     <div class="card">
       <h2>{{ group.title }}</h2>
@@ -55,6 +60,36 @@
   </div>
 </div>
 
+{% if has_capture_support %}
+<div class="card">
+  <h2>Populate Current Score from a Capture</h2>
+  {% if not matching_sessions %}
+  <p class="text-muted" style="font-size:.85rem;">
+    No captures found for this event yet. Run a King of Icefield capture from the
+    <a href="/">Dashboard</a> first.
+  </p>
+  {% else %}
+  <p class="text-muted" style="font-size:.85rem; margin-bottom:.85rem;">
+    Loads your captured stage scores (from Settings &rarr; My Account) into each stage below,
+    so totals show current + planned instead of starting from zero.
+  </p>
+  <div class="flex gap-1" style="gap:.75rem; flex-wrap:wrap; align-items:flex-end;">
+    <div style="flex:1; min-width:260px;">
+      <label for="capture-select">Capture</label>
+      <select id="capture-select">
+        {% for s in matching_sessions %}
+        <option value="{{ s.session_id }}">{{ s.session_id }}{% if s.phase %} — {{ s.phase }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="loadCurrentScore()">Load</button>
+    <button type="button" class="btn btn-secondary" onclick="clearCurrentScore()">Clear</button>
+  </div>
+  <div id="capture-load-msg" class="mt-1" style="font-size:.85rem;"></div>
+  {% endif %}
+</div>
+{% endif %}
+
 {% if calc.variants %}
 <div class="variant-tabs" style="display:flex; gap:.5rem; margin-bottom:1.25rem;">
   {% for variant in calc.variants %}
@@ -88,24 +123,68 @@
 <script>
 function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
 
+// stage name -> captured current score, populated by loadCurrentScore()
+let currentScores = {};
+
 function recalcScope(scopeEl) {
   if (!scopeEl) return 0;
   let scopeTotal = 0;
   scopeEl.querySelectorAll('.stage-panel').forEach(function(stagePanel) {
-    let stageTotal = 0;
+    let plannedTotal = 0;
     stagePanel.querySelectorAll('.qty-input').forEach(function(input) {
       const points = parseFloat(input.dataset.points) || 0;
       const qty = parseFloat(input.value) || 0;
       const rowTotal = points * qty;
-      stageTotal += rowTotal;
+      plannedTotal += rowTotal;
       const cell = input.closest('tr').querySelector('.row-total');
       if (cell) cell.textContent = fmt(rowTotal);
     });
+
+    const current = currentScores[stagePanel.dataset.stageName] || 0;
+    const banner = stagePanel.querySelector('.current-score-banner');
+    if (banner) {
+      if (current > 0) {
+        banner.style.display = 'block';
+        banner.querySelector('.current-score-value').textContent = fmt(current);
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    const stageTotal = plannedTotal + current;
     scopeTotal += stageTotal;
     const badge = document.querySelector('[data-stage-total="' + stagePanel.id + '"]');
     if (badge) badge.textContent = fmt(stageTotal);
   });
   return scopeTotal;
+}
+
+function loadCurrentScore() {
+  const sel = document.getElementById('capture-select');
+  const msg = document.getElementById('capture-load-msg');
+  if (!sel || !sel.value) return;
+  msg.textContent = 'Loading...';
+  fetch('/calculator/{{ calc.event_id }}/current-score?session_id=' + encodeURIComponent(sel.value))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) {
+        msg.textContent = data.error;
+        return;
+      }
+      currentScores = data.scores || {};
+      const n = Object.keys(currentScores).length;
+      msg.textContent = n
+        ? ('Loaded ' + n + ' stage score(s) for ' + data.player_name + '.')
+        : ('No stage scores found for ' + data.player_name + ' in this capture.');
+      recalcAll();
+    })
+    .catch(function() { msg.textContent = 'Failed to load.'; });
+}
+
+function clearCurrentScore() {
+  currentScores = {};
+  document.getElementById('capture-load-msg').textContent = '';
+  recalcAll();
 }
 
 function activeScope() {

@@ -90,10 +90,68 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         event="The Labyrinth",
     ),
     ProtocolConfig(
-        protocol_id=12803,
-        name="State Personal Ranking",
+        # Protocol 12803 is a single RPC reused for all 7 King of Icefield
+        # stage tabs plus a Total Ranking tab — the stage is chosen by the
+        # paired request, not the wire protocol_id. These synthetic IDs
+        # (128030 + stage number, 128030 for Total) give each tab its own
+        # registry entry; see protocol/known/koi_stage_ranking.py. Replaces
+        # a single "State Personal Ranking" registration that globally
+        # deduped across every stage tab in a session — silently blending
+        # unrelated stages into one meaningless top score whenever more
+        # than one tab was viewed.
+        protocol_id=1280300,
+        name="Total Ranking",
         value_field="score",
-        decoder_class="protocol.known.personal_ranking.StatePersonalRankingDecoder",
+        decoder_class="protocol.known.koi_stage_ranking.KoiTotalRankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280301,
+        name="Stage 1 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage1RankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280302,
+        name="Stage 2 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage2RankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280303,
+        name="Stage 3 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage3RankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280304,
+        name="Stage 4 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage4RankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280305,
+        name="Stage 5 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage5RankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280306,
+        name="Stage 6 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage6RankingDecoder",
+        event="King of Icefield",
+    ),
+    ProtocolConfig(
+        protocol_id=1280307,
+        name="Stage 7 Ranking",
+        value_field="score",
+        decoder_class="protocol.known.koi_stage_ranking.KoiStage7RankingDecoder",
         event="King of Icefield",
     ),
     ProtocolConfig(

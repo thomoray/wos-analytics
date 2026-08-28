@@ -11,6 +11,7 @@ SETTINGS_FILE = pathlib.Path(config.DATA_DIR) / "settings.json"
 
 _DEFAULTS = {
     "adb_path": config.ADB_PATH,
+    "player_name": "",  # your in-game display name, used to resolve "current score" in calculators
 }
 
 _settings: dict = {}
