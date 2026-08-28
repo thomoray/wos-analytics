@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}History — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Capture History</h1>
+
+{% if sessions %}
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Session ID</th>
+        <th>Event</th>
+        <th>Phase</th>
+        <th>Captured</th>
+        <th>Protocols</th>
+        <th>Records</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td class="mono" style="font-size:.75rem;">{{ s.session_id }}</td>
+        <td>{{ s.event_name }}</td>
+        <td>{{ s.phase or '—' }}</td>
+        <td class="text-muted" style="font-size:.8rem;">
+          {{ s.captured_at | int | timestamp_to_str if s.captured_at else '—' }}
+        </td>
+        <td>
+          {% for pid in s.protocols_decoded %}
+            <span class="badge badge-blue">{{ pid }}</span>
+          {% endfor %}
+          {% if not s.protocols_decoded %}
+            <span class="text-muted">none</span>
+          {% endif %}
+        </td>
+        <td>
+          {% set total = namespace(n=0) %}
+          {% for v in s.record_counts.values() %}{% set total.n = total.n + v %}{% endfor %}
+          {{ total.n }}
+        </td>
+        <td style="white-space:nowrap;">
+          <a href="/discovery/{{ s.session_id }}">Discovery</a>
+          {% if s.protocols_decoded %}
+          · <a href="/results?session_a={{ s.session_id }}&proto_a={{ s.protocols_decoded[0] }}">Use in Calc</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p class="text-muted">No captures yet. Go to the <a href="/">Dashboard</a> to start one.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Format timestamps without a Jinja filter (fallback)
+document.querySelectorAll('.text-muted').forEach(el => {
+  if (el.dataset.ts) {
+    el.textContent = new Date(el.dataset.ts * 1000).toLocaleString();
+  }
+});
+</script>
+{% endblock %}

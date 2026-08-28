@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Discovery — {{ session_id }}{% endblock %}
+
+{% block content %}
+<h1>Protocol Discovery Report</h1>
+
+{% if meta %}
+<div class="card" style="padding:.75rem 1.25rem; margin-bottom:.75rem;">
+  <span class="badge badge-blue">{{ meta.event_name }}</span>
+  {% if meta.phase %}<span class="badge badge-orange" style="margin-left:.4rem;">{{ meta.phase }}</span>{% endif %}
+  <span class="mono text-muted" style="font-size:.75rem; margin-left:.75rem;">{{ session_id }}</span>
+</div>
+{% endif %}
+
+<div class="card">
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1rem;">
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">Total Frames</div>
+      <div style="font-size:1.4rem; font-weight:700;">{{ report.total_frames }}</div>
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">Unique Protocols</div>
+      <div style="font-size:1.4rem; font-weight:700;">{{ report.protocol_counts | length }}</div>
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">Unknown Protocols</div>
+      <div style="font-size:1.4rem; font-weight:700; color:{% if report.unknown_protocols %}#e09050{% else %}#4caf80{% endif %};">
+        {{ report.unknown_protocols | length }}
+      </div>
+    </div>
+  </div>
+
+  {% if report.unknown_protocols %}
+  <div class="alert alert-error">
+    Unknown protocol IDs found: {{ report.unknown_protocols | join(', ') }} —
+    see the table below and register the relevant one under <a href="/protocols">Protocols</a>.
+  </div>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th>Protocol ID</th>
+        <th>Name</th>
+        <th>Frames</th>
+        <th>Direction</th>
+        <th>First Seen</th>
+        <th>Body Preview (hex)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pid, obs in report.observations.items() | sort(attribute='1.frame_count', reverse=True) %}
+      <tr {% if not obs.is_known %}style="background:#1e1a10;"{% endif %}>
+        <td class="mono">
+          {{ obs.protocol_id }}
+          {% if not obs.is_known %}<span class="badge badge-orange">unknown</span>{% endif %}
+        </td>
+        <td>{{ obs.name or '<em class="text-muted">—</em>' }}</td>
+        <td>{{ obs.frame_count }}</td>
+        <td class="text-muted" style="font-size:.8rem;">{{ obs.direction }}</td>
+        <td class="mono text-muted" style="font-size:.72rem;" data-ts="{{ obs.first_seen }}">
+          {{ obs.first_seen }}
+        </td>
+        <td class="mono" style="font-size:.7rem; max-width:300px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          {{ obs.frame_preview_hex }}
+        </td>
+        <td>
+          {% if not obs.is_known %}
+          <button class="btn btn-secondary" style="padding:.25rem .6rem; font-size:.75rem;"
+            onclick="registerProtocol({{ obs.protocol_id }})">Register</button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Register protocol modal (inline) -->
+<div id="register-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:100; align-items:center; justify-content:center;">
+  <div class="card" style="width:400px; max-width:90vw;">
+    <h2>Register Protocol</h2>
+    <div class="form-row mt-1">
+      <div>
+        <label>Protocol ID</label>
+        <input type="number" id="reg-id" readonly>
+      </div>
+      <div>
+        <label>Name (e.g. "King of Icefield Score")</label>
+        <input type="text" id="reg-name" placeholder="Event score type">
+      </div>
+      <div>
+        <label>Value field label</label>
+        <input type="text" id="reg-field" value="score" placeholder="score / power / points">
+      </div>
+    </div>
+    <div class="flex gap-1 mt-2" style="gap:.5rem;">
+      <button class="btn btn-primary" onclick="submitRegister()">Register</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+    <div id="reg-msg" class="mt-1" style="font-size:.85rem;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Format Unix timestamps
+document.querySelectorAll('[data-ts]').forEach(el => {
+  const ts = parseFloat(el.dataset.ts);
+  if (ts) el.textContent = new Date(ts * 1000).toLocaleTimeString();
+});
+
+function registerProtocol(pid) {
+  document.getElementById('reg-id').value = pid;
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-msg').textContent = '';
+  const m = document.getElementById('register-modal');
+  m.style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('register-modal').style.display = 'none';
+}
+function submitRegister() {
+  const pid = parseInt(document.getElementById('reg-id').value);
+  const name = document.getElementById('reg-name').value.trim();
+  const field = document.getElementById('reg-field').value.trim() || 'score';
+  if (!name) { document.getElementById('reg-msg').textContent = 'Name is required.'; return; }
+  fetch('/protocols/register', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({protocol_id: pid, name: name, value_field: field})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'registered') {
+      document.getElementById('reg-msg').textContent = '✓ Registered! Reload the page to see it.';
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      document.getElementById('reg-msg').textContent = data.error || 'Error';
+    }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Calculator — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Event Calculator</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Formula: <code style="background:#1e2130; padding:.1rem .4rem; border-radius:3px;">(Value A / Value B) × 1000</code>
+</p>
+
+<!-- Dataset selectors -->
+<div class="card">
+  <h2>Select Datasets</h2>
+  <form method="get" action="/results">
+    <div class="form-row cols-2">
+      <div>
+        <label>Dataset A (e.g. Alliance Power)</label>
+        <select name="session_a" id="sel-session-a" onchange="updateProtoA()">
+          <option value="">— select session —</option>
+          {% for s in sessions %}
+          <option value="{{ s.session_id }}" {% if s.session_id == session_a %}selected{% endif %}>
+            {{ s.event_name }}{% if s.phase %} · {{ s.phase }}{% endif %} ({{ s.session_id[-15:] }})
+          </option>
+          {% endfor %}
+        </select>
+        <div class="mt-1">
+          <label>Protocol</label>
+          <select name="proto_a" id="sel-proto-a">
+            {% for d in datasets %}
+              {% if d.session_id == session_a %}
+              <option value="{{ d.protocol_id }}" {% if d.protocol_id | string == proto_a %}selected{% endif %}>
+                {{ d.protocol_name }} ({{ d.protocol_id }}) — {{ d.records | length }} records
+              </option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>Dataset B (e.g. Event Score)</label>
+        <select name="session_b" id="sel-session-b" onchange="updateProtoB()">
+          <option value="">— select session —</option>
+          {% for s in sessions %}
+          <option value="{{ s.session_id }}" {% if s.session_id == session_b %}selected{% endif %}>
+            {{ s.event_name }}{% if s.phase %} · {{ s.phase }}{% endif %} ({{ s.session_id[-15:] }})
+          </option>
+          {% endfor %}
+        </select>
+        <div class="mt-1">
+          <label>Protocol</label>
+          <select name="proto_b" id="sel-proto-b">
+            {% for d in datasets %}
+              {% if d.session_id == session_b %}
+              <option value="{{ d.protocol_id }}" {% if d.protocol_id | string == proto_b %}selected{% endif %}>
+                {{ d.protocol_name }} ({{ d.protocol_id }}) — {{ d.records | length }} records
+              </option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Calculate</button>
+  </form>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{% if metrics %}
+<div class="card">
+  <div class="flex" style="justify-content:space-between; margin-bottom:.75rem;">
+    <h2>
+      {{ dataset_a.protocol_name }} ÷ {{ dataset_b.protocol_name }}
+    </h2>
+    <span class="text-muted" style="font-size:.8rem;">{{ metrics | length }} players</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:3rem;">#</th>
+        <th>Player</th>
+        <th class="text-right">{{ dataset_a.protocol_name }}</th>
+        <th class="text-right">{{ dataset_b.protocol_name }}</th>
+        <th class="text-right" style="color:#5b9bd5;">Metric × 1000</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in metrics %}
+      <tr>
+        <td class="text-muted">{{ m.rank }}</td>
+        <td>{{ m.player_name }}</td>
+        <td class="text-right mono">
+          {% if m.value_a %}{{ '{:,}'.format(m.value_a) }}{% else %}<span class="text-muted">—</span>{% endif %}
+        </td>
+        <td class="text-right mono">
+          {% if m.value_b %}{{ '{:,}'.format(m.value_b) }}{% else %}<span class="text-muted">—</span>{% endif %}
+        </td>
+        <td class="text-right mono" style="font-weight:600; color:{% if m.metric %}#5b9bd5{% else %}#555{% endif %};">
+          {% if m.metric %}{{ '{:.2f}'.format(m.metric) }}{% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Build dataset lookup for dynamic protocol dropdowns
+const datasets = {{ datasets | tojson if datasets else '[]' }};
+
+function updateProtoA() {
+  updateProto('sel-session-a', 'sel-proto-a');
+}
+function updateProtoB() {
+  updateProto('sel-session-b', 'sel-proto-b');
+}
+function updateProto(sessionSelId, protoSelId) {
+  const sid = document.getElementById(sessionSelId).value;
+  const protoSel = document.getElementById(protoSelId);
+  protoSel.innerHTML = '';
+  datasets.filter(d => d.session_id === sid).forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.protocol_id;
+    opt.textContent = `${d.protocol_name} (${d.protocol_id}) — ${d.records.length} records`;
+    protoSel.appendChild(opt);
+  });
+  if (!protoSel.options.length) {
+    protoSel.innerHTML = '<option value="">— no data for this session —</option>';
+  }
+}
+</script>
+{% endblock %}

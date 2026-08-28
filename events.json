@@ -1,0 +1,2732 @@
+[
+  {
+    "id": "icefire-warhymn-league",
+    "name": "Icefire Warhymn League",
+    "category": "Solo",
+    "description": "A week-long solo tournament where Chiefs compete through multiple phases in a half-ice, half-fire arena. No real troops are lost — battles here do not kill or injure your actual troops. Everyone from newcomers to experienced players can participate.",
+    "frequency": "Weekly",
+    "requirements": "Furnace Level 30 or above",
+    "mechanics": [
+      "3-Formation squad system with hero and troops per formation",
+      "Point-based ranking system in Qualifier phase",
+      "Best-of-3 bracket format in Elimination and Pinnacle phases",
+      "Accumulate 3 defeats to be eliminated from Qualifier",
+      "10 rounds of matchmaking across scheduled time slots",
+      "Formation reordering and customization"
+    ],
+    "rewards": [
+      "Warhymn Testaments currency",
+      "Season ranking rewards",
+      "Per-match battle rewards",
+      "State rewards",
+      "Champion season prize"
+    ],
+    "tips": [
+      "Set squad lineup before Wednesday to avoid automatic defeat",
+      "Lock match lineups early as they are locked 1 minute before rounds",
+      "Customize formation order strategically",
+      "Monitor the in-game schedule for local time conversion",
+      "Focus on accumulating points during Qualifier phase"
+    ],
+    "phases": [
+      {
+        "name": "Phase 1 — Sign-Up",
+        "description": "Monday & Tuesday: Chiefs sign up and configure their 3-Formation squad lineups. Auto-fill occurs if lineup isn't manually set."
+      },
+      {
+        "name": "Phase 2 — Qualifier",
+        "description": "Wednesday: Up to 10 rounds using a point system. Top 64 Chiefs advance after 3 defeats or day completion."
+      },
+      {
+        "name": "Phase 3 — Elimination",
+        "description": "Thursday: Top 64 compete in best-of-3 bracket across three rounds (64→32→16→8)."
+      },
+      {
+        "name": "Phase 4 — Pinnacle",
+        "description": "Friday & Saturday: Top 8 Chiefs compete in best-of-3 format. Winner of Saturday final becomes Season Champion."
+      }
+    ]
+  },
+  {
+    "id": "shining-city-pack",
+    "name": "Shining City Pack",
+    "category": "Solo",
+    "description": "An irregular 5-day event where players purchase Shining City Packs to obtain Lucky Glorious Tome Chests. Opening chests yields 5-100 Glorious Tomes, which can be exchanged for city skins, items, and resources in a limited-time shop.",
+    "frequency": "Irregular",
+    "requirements": "None specified",
+    "mechanics": [
+      "Purchase Shining City Packs at various tiers",
+      "Open Lucky Glorious Tome Chests for random Glorious Tome amounts",
+      "Daily bonus rewards from first pack purchase per tier",
+      "Exchange Glorious Tomes in limited-time shop",
+      "Tokens persist after event for future redemptions"
+    ],
+    "rewards": [
+      "Glorious Tomes (5-100 per chest)",
+      "City skins (Classic Skin: City, March, Decoration Island)",
+      "Mythic General Hero shards",
+      "Gems",
+      "VIP XP",
+      "Custom Resource Chests",
+      "Alliance Gifts"
+    ],
+    "tips": [
+      "Glorious Tomes and chests do not expire post-event",
+      "Skins previously acquired convert to Mythic General Hero shards",
+      "Decorations can be recycled after maxing",
+      "Exchange shop items vary by server timeline"
+    ],
+    "phases": []
+  },
+  {
+    "id": "wild-brawl",
+    "name": "Wild Brawl",
+    "category": "Solo",
+    "description": "A 10-Chief free-for-all battle where players earn points by occupying buildings, collecting strategic supplies, and using airdropped items to achieve the highest score.",
+    "frequency": "Irregular, lasts 2 days",
+    "requirements": "Furnace Level 25 or higher; Hero Generation 3 or higher; maximum 6 matches per event",
+    "mechanics": [
+      "Occupy 4 buildings (1 Twilight Citadel + 3 Boulder Fortresses) for Strategic Points",
+      "Collect supply crates dropped by trucks every minute after 30 seconds into Battle Phase",
+      "Gather airdropped item crates every 2 minutes after 1m 30s into Combat Phase",
+      "Use troops from your own army with available march queues",
+      "10-minute matches with 30-second preparation phase followed by 9m 30s battle phase",
+      "Unlimited infirmary capacity with free healing via Battlefield MedKit only"
+    ],
+    "rewards": [
+      "Pioneer Badges (event shop currency)",
+      "Various items purchasable from event shop",
+      "Mission rewards for completing participation and point thresholds",
+      "Fire Crystal Age exclusive items available on advanced servers"
+    ],
+    "tips": [
+      "The Twilight Citadel awards the most points but attracts heavy competition",
+      "Strategic item usage at critical moments can change battle outcomes",
+      "Hold buildings for continuous point generation after 10-second capture period",
+      "Collect supply crates and airdrops consistently for additional Strategic Points"
+    ],
+    "phases": [
+      {
+        "name": "Preparation Phase",
+        "description": "Initial 30 seconds where players prepare before combat begins."
+      },
+      {
+        "name": "Battle Phase",
+        "description": "9 minutes 30 seconds of active combat with building control, supply drops, and item airdrops."
+      }
+    ]
+  },
+  {
+    "id": "dreamscape-memory",
+    "name": "Dreamscape Memory",
+    "category": "Solo",
+    "description": "A recurring scavenger hunt mini-game where players find listed items within timed sections. Players use Dream Fishbits to start chapters and can spend Dreambells for extra time and hints.",
+    "frequency": "Recurring (debuted during 3rd Anniversary Event)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Click start button using Dream Fishbits to begin a chapter",
+      "Find groups of three items listed at bottom of screen per section",
+      "Complete multiple sections within each chapter",
+      "Use Dreambells for extra time and hints if running out of time",
+      "Hints do not carry over between chapters",
+      "Successive Dreambell usage per section costs more",
+      "Random map layouts across chapters and players",
+      "Item locations fixed within a chapter"
+    ],
+    "rewards": [
+      "Daily Mission rewards (gems, speedups, hero gear chests, essence stones)",
+      "Chapter completion rewards",
+      "Recall Road XP and progression rewards",
+      "Cloud Fantasy city skin",
+      "Ninja Meow march skin",
+      "Dream Odyssey avatar frame",
+      "Dream Nest event island building (3 upgrade levels)",
+      "Dream Fishtins (from passes)"
+    ],
+    "tips": [
+      "Use farm mode first to study maps before attempting actual chapters",
+      "Failing a section resets progress; only partial fishbits returned",
+      "Unused fishbits do not carry over; tins and dreambells remain",
+      "Maps are randomized between chapters and players",
+      "Incorrect taps do not cost time",
+      "Later chapters have more sections and less time per section"
+    ],
+    "phases": [
+      {
+        "name": "Chapters 1-10",
+        "description": "Progressive chapters with increasing difficulty, more sections, and less time per section."
+      },
+      {
+        "name": "Daily Missions",
+        "description": "Easy daily rewards from logging in, finding items, and optional purchases."
+      },
+      {
+        "name": "Recall Road",
+        "description": "Slow-grind reward system where XP from section completion accumulates toward milestone rewards."
+      }
+    ]
+  },
+  {
+    "id": "armament-competition",
+    "name": "Armament Competition",
+    "category": "Solo",
+    "description": "A competitive event unlocked after reaching Fire Crystal state that features two variants: one focused on chief gear and another on chief charms. Players complete missions and targets to earn points and compete for ranking-based rewards.",
+    "frequency": "Not specified",
+    "requirements": "Fire Crystal (FC) state unlock required",
+    "mechanics": [
+      "Mission-based point system",
+      "Target completion with resource/item consumption",
+      "Ranking competition among players",
+      "Points awarded for building upgrades, research, gear improvements, and resource usage",
+      "Four ranked target tiers (R1-R4)"
+    ],
+    "rewards": [
+      "Diamonds (varying by rank: 50K-1K)",
+      "Speedups (1-hour and 5-minute variants)",
+      "Gear Keys",
+      "Chief Gear Images"
+    ],
+    "tips": [
+      "Use the provided calculator spreadsheet to optimize point allocation",
+      "Prioritize high-point missions like using Mithril (28,800 points) and widgets",
+      "Manage speedup usage strategically for consistent point accumulation"
+    ],
+    "phases": [
+      {
+        "name": "Armament Competition (Chief Gear variant)",
+        "description": "Competition focused on chief gear with targets including resource gathering and gear score increases."
+      },
+      {
+        "name": "Armament Competition (Chief Charms variant)",
+        "description": "Alternative variant centered on chief charm acquisition and upgrades."
+      }
+    ]
+  },
+  {
+    "id": "deadshot",
+    "name": "Deadshot",
+    "category": "Solo",
+    "description": "A permanent mini-game where players use Shot Tokens to attempt target selection challenges. Players select targets on a grid, aiming to find 2 keys while collecting arrows and bonuses for enhanced rewards.",
+    "frequency": "Permanent",
+    "requirements": "None specified",
+    "mechanics": [
+      "Select 1x or 5x attempt mode (5 tokens per 5x attempt)",
+      "Choose targets from a 12-target grid",
+      "Find 2 keys to complete an attempt",
+      "Up arrows level up chest for better quality rewards (2 arrows = 1 level)",
+      "+1 targets grant additional rewards",
+      "Rewards determined by arrows and +1 selections"
+    ],
+    "rewards": [
+      "Random rewards based on attempt performance",
+      "Quality varies by chest level",
+      "Bonus rewards from +1 targets"
+    ],
+    "tips": [
+      "Shot Tokens obtainable from daily login, Foundry, Tundra Arms League, Canyon Clash, Armament Competitions, Officer Projects, SVS, and King of Icefield"
+    ],
+    "phases": []
+  },
+  {
+    "id": "tundra-album",
+    "name": "Tundra Album",
+    "category": "Solo",
+    "description": "Players collect scene fragments scattered across the tundra to assemble complete scenes and unlock the stories of an icy realm. Gather fragments from various themed albums to unlock stat bonuses and exclusive rewards.",
+    "frequency": "Ongoing with new themes unlocking as regions expand",
+    "requirements": "Alliance membership helpful for fragment trading",
+    "mechanics": [
+      "Collect scene fragment packages from missions",
+      "Open packages to obtain individual fragments with varying star ratings",
+      "Assemble complete scenes in puzzle mode",
+      "Trade fragments with alliance members (1-4 stars only)",
+      "Recycle duplicate fragments for tokens",
+      "Unlock themed albums with 9 scenes each",
+      "Complete multi-tier missions with increasing difficulty"
+    ],
+    "rewards": [
+      "Gems",
+      "Essence stones",
+      "Mythic hero fragments",
+      "Equipment material boxes",
+      "Hero equipment lucky boxes",
+      "Talisman guides and plans",
+      "Accelerations (various types)",
+      "Troop stat bonuses (+2% attack/defense)",
+      "Resource production/collection speed bonuses"
+    ],
+    "tips": [
+      "Auto-assemble puzzles after solving 10 manually",
+      "Open mythic packages only when needing 5-star fragments",
+      "Recycle 5-star duplicates as they cannot be traded",
+      "Coordinate alliance banners across members for efficiency"
+    ],
+    "phases": [
+      {
+        "name": "Fragment Collection",
+        "description": "Obtain scene fragment packages through themed missions at increasing difficulty levels."
+      },
+      {
+        "name": "Scene Assembly",
+        "description": "Gather all fragments for a scene and complete the puzzle to unlock story and rewards."
+      },
+      {
+        "name": "Album Completion",
+        "description": "Finish all 9 scenes in a themed album to unlock theme-specific bonuses."
+      }
+    ]
+  },
+  {
+    "id": "defeat-nearby-beasts",
+    "name": "Defeat Nearby Beasts",
+    "category": "Solo",
+    "description": "Hunt Beasts and Polar Terrors on the world map to earn points. Collect points to unlock personal milestone and ranking rewards.",
+    "frequency": "Two days every two weeks",
+    "requirements": "None specified",
+    "mechanics": [
+      "Defeat Beasts Level 1-30 for 1 point each",
+      "Call rallies to hunt Polar Terrors for 3 points each",
+      "Use Gina hero to reduce stamina consumption",
+      "Accumulate points to reach milestone thresholds",
+      "Compete in ranking leaderboards",
+      "Automatic hunting feature available with Ultra Value Monthly Card"
+    ],
+    "rewards": [
+      "Charms and charm designs (Gen 7+)",
+      "Resources: meat, wood, coal, iron",
+      "Speedups: research, construction, training",
+      "Diamonds",
+      "Hero experience",
+      "Ornaments and gene keys",
+      "Game keys"
+    ],
+    "tips": [
+      "Prioritize stamina management and use Gina for efficiency",
+      "Target Polar Terrors for better stamina-to-point ratio",
+      "Time Intel missions to align with event start",
+      "Coordinate with alliance during simultaneous SvS events",
+      "Hunt higher-level beasts for increased resource yields",
+      "Purchase Ultra Value Monthly Card for 6,000 stamina and auto-hunting"
+    ],
+    "phases": []
+  },
+  {
+    "id": "silver-shell-events",
+    "name": "Silver Shell Events",
+    "category": "Solo",
+    "description": "A randomly occurring event featuring a special currency called Silver Shells that allows players to purchase limited items at favorable rates. Players complete daily missions and can spend shells in an event shop.",
+    "frequency": "Irregular — occurs purely at developer discretion",
+    "requirements": "None specified",
+    "mechanics": [
+      "Complete daily missions for points and rewards",
+      "Optional event pass purchase ($5) for doubled mission rewards",
+      "Purchase silver shells from event packs",
+      "Spend shells in event shop for items",
+      "Silver shells carry over between events indefinitely"
+    ],
+    "rewards": [
+      "Event city, march, and teleport skins",
+      "Island buildings (Harbour of Hope, Skating Rink, Ski Resort)",
+      "Mithril",
+      "Mythic Hero Gear Chests",
+      "Essence Stones",
+      "Charm Materials",
+      "Chief Gear Materials",
+      "Pet Materials",
+      "Fire Crystals",
+      "Speed ups",
+      "Steel"
+    ],
+    "tips": [
+      "Silver shells do not expire unless spent — consider saving across multiple events",
+      "Prioritize island buildings for stat bonuses",
+      "Event pass provides good value if planning significant spending",
+      "Shop contents may vary by server timeline and event iteration"
+    ],
+    "phases": []
+  },
+  {
+    "id": "snowbusters",
+    "name": "Snowbusters",
+    "category": "Solo",
+    "description": "A monthly mini-game event where players clear snow using fuel to rescue survivors, collect coal, and defeat beasts. Players progress through levels by clearing 95% of snow to unlock rockets for auto-clearing.",
+    "frequency": "Monthly",
+    "requirements": "None specified",
+    "mechanics": [
+      "Consume fuel to clear snow",
+      "Rescue survivors to increase snowbuster weapon range",
+      "Collect coal to level up fire for health regeneration",
+      "Defeat beasts and snowpeople for coal/fuel drops",
+      "Clear 95% snow to use rocket for auto-clearing level",
+      "Fuel regeneration at 12 points per 5 minutes",
+      "Health depletion causes 10% coal loss",
+      "Bonus items provide temporary power-ups",
+      "Upgrade Snowbuster Gear for stat improvements"
+    ],
+    "rewards": [
+      "Coal",
+      "Fuel",
+      "Gems",
+      "Theme pictures with stars",
+      "City/march/frame/nameplate skins",
+      "Snowbusters island building",
+      "Building upgrade pieces",
+      "Event pass exclusive rewards"
+    ],
+    "tips": [
+      "Prioritize rescuing survivors early for weapon range expansion",
+      "Monitor health carefully to avoid coal loss penalty",
+      "Stack Super Snowbuster and Infini-Fuel for efficiency",
+      "Save coal for level end to convert excess into fuel",
+      "Every 5 levels features easier stages with free Infini-Fuel",
+      "Combine Rocket and Magnet items together",
+      "Pair Snowshield and Medkit with directed beast attacks"
+    ],
+    "phases": [
+      {
+        "name": "Regular Levels",
+        "description": "Standard progression levels requiring resource management and strategy."
+      },
+      {
+        "name": "Bonus Levels",
+        "description": "Appearing every 5 levels, these easier stages provide Infini-Fuel and multiple power-ups."
+      }
+    ]
+  },
+  {
+    "id": "journey-of-light",
+    "name": "Journey of Light",
+    "category": "Solo",
+    "description": "An irregular 5-day event where players send out aircraft on 8-hour flights to collect treasure chests. An excellent way for players to stockpile hero gear and mythic hero shard rewards.",
+    "frequency": "Irregular",
+    "requirements": "None specified",
+    "mechanics": [
+      "Send aircraft on 8-hour flights",
+      "90% chance for Common Radiance Treasure chest, 10% chance for Premium chest",
+      "Combine 3 Common chests into 1 Premium chest",
+      "Combine 3 Premium chests into Exquisite (75%) or Dazzling (25%) chest",
+      "Purchase additional flight slots with gems or money",
+      "Use Pocket Watch items to speed up flights by 1 hour",
+      "Unopened chests automatically open when event ends"
+    ],
+    "rewards": [
+      "Mythic hero shards",
+      "Hero gear chests",
+      "Enhancement XP components",
+      "Chief gear materials",
+      "Chief charm material chests",
+      "Gear boost custom chests",
+      "Gems",
+      "General speed items"
+    ],
+    "tips": [
+      "Prioritize combining lower-value chests to obtain higher-rarity Dazzling chests",
+      "Send maximum flights to reach milestone rewards up to flight 900",
+      "Save Pocket Watch speedups for future Journey of Light events"
+    ],
+    "phases": []
+  },
+  {
+    "id": "the-labyrinth",
+    "name": "The Labyrinth",
+    "category": "Solo",
+    "description": "A weekly dungeon-style event where players challenge different zones on specific days to earn rewards and progress through stages. Different zones emphasize distinct stat sources including heroes, pets, charms, research, and gear.",
+    "frequency": "Weekly with daily attempt refresh at 00:00 UTC; stage progress resets every Monday",
+    "requirements": "Minimum Furnace Level 19; specific zones unlock at different furnace levels and server ages",
+    "mechanics": [
+      "5 daily challenge attempts per zone",
+      "Use provided Level 10 troops or personal troops (Gaia Heart only)",
+      "First-time clears grant First Win Rewards",
+      "Subsequent clears grant Raid Rewards",
+      "Weekly stage reset on Mondays",
+      "Raid feature unlocks after clearing stages 1-10",
+      "Leaderboard ranking system"
+    ],
+    "rewards": [
+      "Splendid Labyrinth Treasure",
+      "Labyrinth Treasure",
+      "Luminari Citadel decoration",
+      "Hero's Sanctum decoration",
+      "Progress milestone rewards",
+      "Labyrinth Shop currency"
+    ],
+    "tips": [
+      "Focus on enhancing stats specific to each zone's requirements",
+      "Use the Raid feature to re-challenge cleared stages for additional rewards",
+      "Gaia Heart allows personal troop deployment without wilderness penalties",
+      "Castle buffs and alliance technologies don't apply in Gaia Heart"
+    ],
+    "phases": [
+      {
+        "name": "Land of Heroes",
+        "description": "Monday-Tuesday availability; sources stats from heroes and hero gear."
+      },
+      {
+        "name": "Cave of Monsters",
+        "description": "Wednesday-Thursday availability; sources stats from pets and skills."
+      },
+      {
+        "name": "Charm Mine",
+        "description": "Wednesday-Thursday availability; sources stats from chief charms (Furnace 25+)."
+      },
+      {
+        "name": "Research Center",
+        "description": "Friday-Saturday availability; sources stats from research and war academy."
+      },
+      {
+        "name": "Gear Forge",
+        "description": "Friday-Saturday availability; sources stats from chief gear (Furnace 22+)."
+      },
+      {
+        "name": "Gaia Heart",
+        "description": "Sunday availability; accepts all stat sources; prevents use of castle/alliance buffs."
+      }
+    ]
+  },
+  {
+    "id": "treasure-hunter",
+    "name": "Treasure Hunter",
+    "category": "Solo",
+    "description": "An irregular event lasting 5 days where players use pickaxes to crush ice and uncover treasures. Players select an Ultimate Treasure for each floor and advance by finding it.",
+    "frequency": "Irregular",
+    "requirements": "None specified",
+    "mechanics": [
+      "Use pickaxes to crush ice and search chambers",
+      "Select Ultimate Treasure before exploring each floor",
+      "Change Ultimate Treasure selection anytime before discovery",
+      "Progress through numbered floors with supreme chambers at multiples of 5",
+      "Increased discovery chance with repeated searches on same floor",
+      "Complete daily missions for additional pickaxes"
+    ],
+    "rewards": [
+      "Ultimate Treasure rewards",
+      "Floor-based milestone rewards",
+      "Pickaxes from missions",
+      "Supreme chamber bonuses"
+    ],
+    "tips": [
+      "Complete daily missions to maximize pickaxe availability",
+      "Focus on supreme chambers for enhanced rewards",
+      "Ultimate Treasure guaranteed after 14 searches on common floors, 22 on supreme floors"
+    ],
+    "phases": []
+  },
+  {
+    "id": "crystal-reactivation",
+    "name": "Crystal Reactivation",
+    "category": "Solo",
+    "description": "An event where players collect Fire Crystal Ember to exchange for chests containing various rewards. The event runs for 2 days during the week of the normal Sunfire Castle Battle.",
+    "frequency": "Weekly (occurs during Sunfire Castle Battle weeks, runs Friday and Saturday)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Earn Fire Crystal Ember through gems, missions, or paid packs",
+      "Exchange ember for tiered chests (Common, Uncommon, Rare, Epic, Mythic)",
+      "Different chest tiers available based on server Fire Crystal level (FC1-FC10)",
+      "Chest rewards include Fire Crystal Chests with drop rates ranging from 0.5% to 55%",
+      "Ember can be saved beyond event duration"
+    ],
+    "rewards": [
+      "Fire Crystal Chests",
+      "General Speedups (1h to 140h)",
+      "VIP Points (2.5k to 12k)",
+      "Resources (Meat, Wood, Coal, Iron)",
+      "Fire Crystal Ember"
+    ],
+    "tips": [
+      "Save ember across multiple events for better chest pulls",
+      "Higher rarity chests offer significantly better reward ratios",
+      "Common chests (5x max) provide foundation resources efficiently",
+      "Mythic tier offers best value with 20 Fire Crystal Chests per purchase"
+    ],
+    "phases": []
+  },
+  {
+    "id": "vault-of-enigma",
+    "name": "Vault Of Enigma",
+    "category": "Solo",
+    "description": "A daily chest-purchasing event spanning 5 days. Players must buy one chest each day, and upon completing all 5 purchases, they unlock the ability to choose a reward from available options.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Daily chest purchase requirement",
+      "5-day event duration",
+      "Cumulative completion system",
+      "Reward selection upon completion"
+    ],
+    "rewards": [
+      "Selectable rewards upon completing all 5 days of purchases"
+    ],
+    "tips": [
+      "Purchase a chest every single day to progress toward the full reward unlock",
+      "Plan accordingly to complete all 5 days of purchases before event ends"
+    ],
+    "phases": [
+      {
+        "name": "Daily Purchase Phase",
+        "description": "Complete one chest purchase each day for 5 consecutive days."
+      },
+      {
+        "name": "Reward Selection Phase",
+        "description": "After purchasing all 5 chests, choose from available rewards."
+      }
+    ]
+  },
+  {
+    "id": "hero-rally",
+    "name": "Hero Rally",
+    "category": "Solo",
+    "description": "An event allowing players to earn rewards by progressing through levels. Players can purchase packs for additional items or buy level progression at 2,160 gems per level.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Level progression system",
+      "Premium currency spending (gems)",
+      "Reward tiers based on levels",
+      "Optional pack purchases"
+    ],
+    "rewards": [
+      "Tier-based progression rewards",
+      "Items from purchased packs"
+    ],
+    "tips": [],
+    "phases": []
+  },
+  {
+    "id": "weekly-benefits-card",
+    "name": "Weekly Benefits Card",
+    "category": "Solo",
+    "description": "A recurring weekly event in the Deal tab where players complete tasks to earn points and redeem construction speedups. Players can also purchase choice chests containing various items.",
+    "frequency": "Weekly",
+    "requirements": "None specified",
+    "mechanics": [
+      "Complete tasks to earn points",
+      "Redeem points for construction speedups",
+      "Purchase choice chests from 4 available options",
+      "Obtain items from chest rewards"
+    ],
+    "rewards": [
+      "Construction speedups",
+      "Choice chest items",
+      "Various other items"
+    ],
+    "tips": [],
+    "phases": []
+  },
+  {
+    "id": "Fang-and-Flame",
+    "name": "Flame and Fangs",
+    "category": "Solo",
+    "description": "An event requiring players to complete intel missions to obtain Cristallite Core currency. These cores can be traded for various rewards including Refined Fire Crystals.",
+    "frequency": "Occurs every Monday and Tuesday during the State vs. State (SvS) Prep Phase, lasting 3 days total",
+    "requirements": "FC6-8 unlock required by state to obtain Refined Fire Crystal rewards",
+    "mechanics": [
+      "Complete intel missions to earn Cristallite Core",
+      "Kill Firebeast encounters for bonus cores",
+      "Trade accumulated cores for rewards",
+      "Unused cores convert to meat at event conclusion"
+    ],
+    "rewards": [
+      "Refined Fire Crystal",
+      "Various crafting materials",
+      "Resources (converted from unused cores as 10k meat each)"
+    ],
+    "tips": [
+      "Complete intel at 8:00 UTC the day before the event starts but delay claiming rewards to maximize core accumulation during the event window",
+      "Complete all available intel missions to reach maximum of 168 cores (or 184 with the timing strategy)"
+    ],
+    "phases": [
+      {
+        "name": "Days 1-2",
+        "description": "Active earning and trading period where Cristallite Core can be obtained and exchanged."
+      },
+      {
+        "name": "Day 3",
+        "description": "Final trading day only; no new cores can be earned, only remaining cores may be traded."
+      }
+    ]
+  },
+  {
+    "id": "lucky-wheel",
+    "name": "Lucky Wheel",
+    "category": "Solo",
+    "description": "A 3-day event where players earn spin tickets through participation in other events like Hall of Chiefs, King of Icefield, and Survival vs Survival. The featured hero changes based on the state's age progression through different generations.",
+    "frequency": "Recurring, lasts 3 days (Tuesday-Thursday)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Spin the wheel up to 150 times daily",
+      "Earn spin tickets from free daily allocation",
+      "Purchase additional spins with gems (1500 gems per spin)",
+      "Unlock milestone rewards at spins 5, 15, 35, 70, and 120",
+      "Featured hero rotates through 12 generations based on state age"
+    ],
+    "rewards": [
+      "Hero shards (1-5 per spin)",
+      "Mythic Expedition Skill Manuals",
+      "Mythic Exploration Manuals",
+      "Mystery Packs",
+      "General Speedups",
+      "Hero XP",
+      "Resources (Iron, Coal, Wood, Meat)"
+    ],
+    "tips": [
+      "F2P players can obtain a 5-star hero by participating in 6 events",
+      "Spinning 120 times yields approximately 180.6 shards in expected value",
+      "Plan gem spending: 120×5 spins costs 810k gems; 120×6 costs 972k gems"
+    ],
+    "phases": []
+  },
+  {
+    "id": "return-to-tundra",
+    "name": "Return To Tundra",
+    "category": "Solo",
+    "description": "A comeback event for players who have been offline for extended periods, featuring multiple mini-events offering heroes, speedups, and boosts to help returning players catch up.",
+    "frequency": "Can occur more than once per generation",
+    "requirements": "Varies by mini-event (10-31 days offline); Furnace Level 7 minimum; state at least 14 days old",
+    "mechanics": [
+      "Daily login tracking",
+      "Mission completion system",
+      "Resource gathering",
+      "Feather collection for milestone unlocking",
+      "Snowflake Seal currency system",
+      "Pass purchasing options",
+      "New character creation rewards"
+    ],
+    "rewards": [
+      "Current generation heroes",
+      "Speed-ups (1hr and 3hr General Speedups)",
+      "Gold Keys",
+      "Gems",
+      "Mythic General Hero Shards",
+      "Mythic Expedition Skill Manuals",
+      "Mythic Exploration Manuals",
+      "City boosts (resource production, training speed, intel)"
+    ],
+    "tips": [
+      "Complete all daily missions to maximize Snowflake Seal collection (up to 3,500 per day)",
+      "Purchase additional passes for enhanced rewards",
+      "Intel boost does not apply to Flame and Fangs events",
+      "Create characters via event for Begin Again rewards"
+    ],
+    "phases": [
+      {
+        "name": "Journey Back",
+        "description": "10-day event requiring 10+ days offline. Log in for 7 days to collect current generation heroes and speedups."
+      },
+      {
+        "name": "Dawning Return",
+        "description": "10-day event requiring 10+ days offline. Collect Snowflake Seals through dailies with purchasable bonus passes."
+      },
+      {
+        "name": "Homeward Verses",
+        "description": "10-day event requiring 16+ days offline. Complete varied missions daily to earn feathers and unlock milestone rewards."
+      },
+      {
+        "name": "Dawn's Boost",
+        "description": "10-day event requiring 16+ days offline. Provides city boosts for resource production, troop training, and intel gathering."
+      },
+      {
+        "name": "Begin Again",
+        "description": "10-day event requiring 31+ days offline. Create new characters in other states to receive direct rewards."
+      }
+    ]
+  },
+  {
+    "id": "mia-fortune",
+    "name": "Mia Fortune",
+    "category": "Solo",
+    "description": "A 2-day monthly event where players select a wish reward and reveal hidden orbs to find prizes. Players use Fortune Tokens to uncover orbs with a 1 in 10 chance of winning their chosen reward, along with side prizes and multiplier bonuses.",
+    "frequency": "Once per month, lasts 2 days",
+    "requirements": "None specified",
+    "mechanics": [
+      "Select wish reward before revealing orbs",
+      "Reveal orbs using Fortune Tokens",
+      "10 total orbs with 1 in 10 chance of finding wish reward",
+      "Progressive token cost per reveal: 1/2/3/4/5/8/12/15/20/25",
+      "Multiplier bonuses (2x, 3x, 4x) apply to next orb only",
+      "Event repeatable with cost reset to 1 after finding wish reward",
+      "Earn milestone rewards based on tokens spent"
+    ],
+    "rewards": [
+      "Wish Reward (player-selected)",
+      "Fire Crystals",
+      "Essence Stones",
+      "General Speedups",
+      "Gems",
+      "Chief gear/charm materials",
+      "Resources",
+      "Fortune Tokens (from milestones)"
+    ],
+    "tips": [
+      "Obtain up to 23 Fortune Tokens daily from activity chests and shop",
+      "Reset after 6 attempts unless a multiplier is active",
+      "Rewards scale over server time with increased gems and speedups",
+      "Review prize pool using magnifier icon before committing tokens"
+    ],
+    "phases": [
+      {
+        "name": "New Server (Fire Age Locked)",
+        "description": "Four wish reward choices: essence stones, construction speedups, troop training speedups, or research speedups."
+      },
+      {
+        "name": "Established Server (Fire Age Unlocked)",
+        "description": "Four wish reward choices: Fire Crystals, essence stones, general speedups, or gems."
+      }
+    ]
+  },
+  {
+    "id": "ginas-revenge",
+    "name": "Gina's Revenge",
+    "category": "Solo",
+    "description": "Collect Cryptid Horns to hunt creatures and earn Gina shards. Players initiate rallies against cryptids to gather shards needed to recruit and upgrade the hero Gina.",
+    "frequency": "Limited availability until season 4 only; event duration is 3 days",
+    "requirements": "Alliance membership recommended for rally participation",
+    "mechanics": [
+      "Hunt beasts on map to obtain Cryptid Horns",
+      "Use horns to find and initiate rallies against cryptids",
+      "Rally costs 25 Chief Stamina (20 with Gina skills level 5)",
+      "Receive 2-4 Gina shards per successful rally",
+      "Complete 10 rallies to claim 10 bonus Gina shards",
+      "Participate in alliance member rallies for additional rewards",
+      "Auto-join rally feature available through Alliance Wars tab"
+    ],
+    "rewards": [
+      "Gina shards",
+      "Cryptid Horns",
+      "Scattered Parts",
+      "Additional shards from rally participation (up to 50 rewards daily)"
+    ],
+    "tips": [
+      "Recruit Gina early to reduce stamina costs by 10-20%",
+      "Hunt cryptids one at a time with Gina in your march",
+      "Maximize rally participation with multiple alliance members",
+      "Retain horns after event completion for future rallies",
+      "After completing 10 rallies, hunt beasts instead to accumulate horns"
+    ],
+    "phases": []
+  },
+  {
+    "id": "heros-mission",
+    "name": "Hero's Mission",
+    "category": "Solo",
+    "description": "Players defeat Reapers on the world map to collect shards of featured Mythic Heroes. The event replaces Gina's Revenge starting from generation 4, with rotating hero rewards each cycle.",
+    "frequency": "Every 2 weeks for 3 days",
+    "requirements": "Generation 4 and above; alliance membership recommended for rally participation",
+    "mechanics": [
+      "Hunt Reapers on the world map to obtain Scattered Parts",
+      "Defeat 10 Reapers total to unlock all reward chests",
+      "Participate in alliance rallies for additional help rewards (up to 50 per day)",
+      "Auto-join rally feature available through Alliance Wars tab",
+      "Convert Horns and Scattered Parts into Gina Shards or Loots"
+    ],
+    "rewards": [
+      "Mythic Hero Shards",
+      "Hero XP",
+      "Lucky Hero Gear Chests",
+      "Essence Stones",
+      "Gina Shards"
+    ],
+    "tips": [
+      "Hunt Reapers individually using Gina for bonus benefits",
+      "Maximize rally participation with multiple players to increase reward chances",
+      "Scattered Parts persist after event conclusion, so save them",
+      "After completing 10 rallies, hunt beasts instead for additional Scattered Parts"
+    ],
+    "phases": [
+      {
+        "name": "Hunting Reapers",
+        "description": "Defeat Reapers on world map to collect Scattered Parts and progress toward reward milestones."
+      },
+      {
+        "name": "Rally Participation",
+        "description": "Join alliance member rallies for additional rewards, with auto-join feature available."
+      }
+    ]
+  },
+  {
+    "id": "frosty-fortune",
+    "name": "Frosty Fortune",
+    "category": "Solo",
+    "description": "A skin event featuring treasure hunts and chest opening mechanics. Players complete daily missions to earn gems, open chests for rewards, and accumulate Thorns of Enigma to trade in shops.",
+    "frequency": "Recurring event (multiple rounds available)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Treasure Hunt Drill with daily missions",
+      "Gem of Enigma collection and usage",
+      "Chest opening with refresh mechanics",
+      "Three chest types: Silver, Gold, Red with varying rewards",
+      "Thorn of Enigma currency from chests",
+      "Emporium shop for redeeming thorns",
+      "Optional paid packs for additional gems"
+    ],
+    "rewards": [
+      "Skins (Snowmobile, Mammoth, Furnace variants)",
+      "Widgets and essence stones",
+      "Pet chests",
+      "Fire crystals",
+      "VIP points",
+      "Alliance gifts",
+      "Various resources"
+    ],
+    "tips": [
+      "Accumulate gems across multiple events to maximize skin chances",
+      "Focus on opening gold and red chests; refresh silver ones",
+      "Save gems rather than spend immediately as F2P player",
+      "Thorn of Enigma converts to resources at event end; only gems persist",
+      "Prioritize widget/essence stone/pet chest purchases with thorns"
+    ],
+    "phases": [
+      {
+        "name": "Treasure Hunt Drill",
+        "description": "Complete daily missions to earn drill points and gems."
+      },
+      {
+        "name": "Chest Opening",
+        "description": "Use gems to open chests and collect thorns of enigma."
+      },
+      {
+        "name": "Emporium of Enigma",
+        "description": "Redeem thorns for rewards at tier-specific shops."
+      }
+    ]
+  },
+  {
+    "id": "king-of-icefield",
+    "name": "King of Icefield",
+    "category": "Solo",
+    "description": "A monthly competitive event where players' state competes against other states over 7 days. Players complete daily challenges to earn medals, which unlock hero fragments, island scrolls, and other rewards.",
+    "frequency": "Once per month",
+    "requirements": "None specified",
+    "mechanics": [
+      "Daily challenges completion",
+      "Earn 2 medals per day",
+      "Personal state ranking",
+      "Cross-state ranking competition",
+      "Points accumulation system"
+    ],
+    "rewards": [
+      "Hero fragments (seasonal)",
+      "Island scrolls",
+      "Fire Crystals",
+      "Essence Stones",
+      "Charm Projects",
+      "Charm Guides",
+      "Chief Projects",
+      "Mythical Shards",
+      "Mythic gear (after day 180)"
+    ],
+    "tips": [
+      "Complete daily point requirements to maximize rewards",
+      "Use calculator sheet to track resource usage and points",
+      "Participate in both personal and state rankings for additional rewards",
+      "Refined crystal requires Furnace levels 6, 7, and 8",
+      "Mythic gear becomes available around server day 180"
+    ],
+    "phases": [
+      {
+        "name": "Day 1 - City Construction",
+        "description": "Focuses on construction-related tasks."
+      },
+      {
+        "name": "Day 2 - Hero Development",
+        "description": "Players develop and upgrade heroes."
+      },
+      {
+        "name": "Day 3 - Basic Skill Up",
+        "description": "Enhance basic hero skills."
+      },
+      {
+        "name": "Day 4 - Combat Training",
+        "description": "Complete combat training activities."
+      },
+      {
+        "name": "Day 5 - Basic Skills Up",
+        "description": "Continue upgrading basic skills."
+      },
+      {
+        "name": "Day 6 - Combat Training",
+        "description": "Additional combat training challenges."
+      },
+      {
+        "name": "Day 7 - Hero Development",
+        "description": "Final day focused on hero progression."
+      }
+    ]
+  },
+  {
+    "id": "frostfire-mine",
+    "name": "Frostfire Mine",
+    "category": "Solo",
+    "description": "Players compete in a 30-minute battle to gather Orichalcum by occupying various vein levels and defeating Phaethon Mine Guards. The event features unlimited troops that cannot be killed, with strategic positioning and skill unlocking as key elements.",
+    "frequency": "Recurring with multiple daily time slots available (7 UTC options per day)",
+    "requirements": "Minimum Furnace Level 16",
+    "mechanics": [
+      "Occupy Vein Buildings (Levels 1-3) to gather Orichalcum",
+      "Defeat Phaethon Mine Guards for XP and Orichalcum drops",
+      "Attack other players' controlled veins to scatter their resources",
+      "Unlock 5 progressive skill tiers through XP collection",
+      "Vein Outburst events occur at 8-10, 18-20 minute marks with bonus gathering speed",
+      "Smelter opens at 7:30 minutes with rank-based multiplier rewards",
+      "Free Advanced Teleporter available with cooldown for repositioning"
+    ],
+    "rewards": [
+      "Orichalcum (primary gathering resource)",
+      "Ranking rewards based on occupation time rankings",
+      "Gathering rewards scaled by vein level occupied",
+      "Bonus multipliers from Smelter (up to 100,000x Orichalcum for rank 1)"
+    ],
+    "tips": [
+      "Stay on battlefield outskirts to find more patrol guards and unlock skills efficiently",
+      "Follow right-branch skills first for patrol guard XP gains before vein collection",
+      "Activate the 5th ability exclusively during Vein Outburst periods",
+      "Reserve one march squad for vein occupation while attacking guards with others",
+      "Use free teleporter strategically to relocate where guards are less contested"
+    ],
+    "phases": [
+      {
+        "name": "Early Game (0-7 minutes)",
+        "description": "Defeat patrol guards on battlefield outskirts to accumulate XP and unlock initial skills."
+      },
+      {
+        "name": "Mid Game (7-18 minutes)",
+        "description": "Smelter opens; continue guard elimination while periodically occupying veins."
+      },
+      {
+        "name": "Outburst Windows (8-10, 18-20 minutes)",
+        "description": "Stop guard attacks and focus exclusively on capturing high-speed Vein Outburst locations."
+      },
+      {
+        "name": "Late Game (20-30 minutes)",
+        "description": "Maintain vein occupation cycles and defend against player attacks until time expires."
+      }
+    ]
+  },
+  {
+    "id": "sunfire-castle",
+    "name": "Sunfire Castle",
+    "category": "Alliance",
+    "description": "An alliance-based territorial control event where players compete to hold the Sunfire Castle for 2.5 consecutive hours to achieve victory. The controlling alliance's leader appoints a President with special bonuses and governance powers.",
+    "frequency": "Once every two weeks, battle lasts 5 hours",
+    "requirements": "Furnace Level 16 or higher for officer positions; alliance required; cities in Alert Zone randomly teleported 2 hours before event",
+    "mechanics": [
+      "Turret control strengthens over time, increasing threat to defenders",
+      "One march per player at a time during battles",
+      "Double rally technique for strategic advantage against stronger opponents",
+      "Batch healing method to accumulate casualty points",
+      "Random city teleportation deactivates shields permanently"
+    ],
+    "rewards": [
+      "Ranking rewards based on server generation and boiler level",
+      "Points rewards (charm designs, guides)",
+      "Commendations (General's, Officer's, Soldier's)",
+      "14-day skins for President appointment",
+      "Free resource packs",
+      "Leading Emblems for winning states during transfers"
+    ],
+    "tips": [
+      "Maintain sufficient infantry to withstand turret attacks",
+      "Coordinate double rallies of similar power arriving simultaneously",
+      "Use batch healing to maximize casualty point gains",
+      "Focus on obtaining points through troop injuries when possible"
+    ],
+    "phases": [
+      {
+        "name": "Preparation Phase",
+        "description": "Cities within Alert Zone randomly teleported 2 hours before event."
+      },
+      {
+        "name": "Battle Phase",
+        "description": "5-hour window to control castle and turrets; victory requires 2.5 consecutive hours of control."
+      },
+      {
+        "name": "Presidential Term",
+        "description": "14-day period where elected President manages ministers and executive skills."
+      }
+    ]
+  },
+  {
+    "id": "tundra-trading-station",
+    "name": "Tundra Trading Station",
+    "category": "Solo",
+    "description": "Exchange unused items like hero widgets, universal shards, and manuals for Trade Vouchers, then redeem vouchers for valuable rewards. Completely free-to-play event.",
+    "frequency": "Monthly, lasts 2 days",
+    "requirements": "None; completely free-to-play",
+    "mechanics": [
+      "Exchange eligible items for Trade Vouchers",
+      "Specific hero shards require hero to be at 5-star rarity",
+      "Widget crates must be opened before exchanging",
+      "Newest 3 hero generations grant bonus vouchers",
+      "Vouchers do not expire and carry over between events"
+    ],
+    "rewards": [
+      "Custom hero widget chests",
+      "Design plans",
+      "Charm designs",
+      "Hero gear XP",
+      "Essence stones",
+      "Mythic general hero shards",
+      "Expedition/Exploration manuals",
+      "Enhancement XP components",
+      "Custom resource chests"
+    ],
+    "tips": [
+      "Prioritize getting lucky wheel heroes to 5-star status",
+      "Focus on high-value trading station rewards",
+      "Save vouchers across multiple event cycles"
+    ],
+    "phases": [
+      {
+        "name": "Exchange Phase",
+        "description": "Convert eligible items into Trade Vouchers."
+      },
+      {
+        "name": "Shop Phase",
+        "description": "Redeem accumulated vouchers for desired rewards."
+      }
+    ]
+  },
+  {
+    "id": "vision-of-dawn",
+    "name": "Vision of Dawn",
+    "category": "Solo",
+    "description": "A 3-day event where players hit specific targets to earn Hope points and unlock chests. The final chest requires at least one purchase to unlock.",
+    "frequency": "Not specified",
+    "requirements": "None; Fire Crystal Age phase unlocks recruitment key missions at approximately 120 days state age (Gen3)",
+    "mechanics": [
+      "Daily missions with progress reset",
+      "Hope point collection system",
+      "Progressive chest unlocking tied to hope thresholds",
+      "Stamina usage tasks",
+      "Resource gathering from farms",
+      "Troop training and power accumulation",
+      "Recruitment key usage (Fire Crystal Age phase)"
+    ],
+    "rewards": [
+      "Gems (100-1000 quantities)",
+      "Stamina packs",
+      "General speed-ups (1-3 hour durations)",
+      "Hero XP (50k quantities)",
+      "XP components (100 quantities)",
+      "Fire Crystals (15 quantities)",
+      "War chant custom chests"
+    ],
+    "tips": [
+      "F2P players can reach the penultimate chest by completing easy and difficult daily missions (102 hope points available)",
+      "Only one purchase needed to unlock all chests; even minimal spending counts",
+      "Save recruitment keys as they're reused across multiple events"
+    ],
+    "phases": [
+      {
+        "name": "Newbie States",
+        "description": "Introductory difficulty phase with stamina usage, resource gathering, and troop training missions."
+      },
+      {
+        "name": "Fire Crystal Age",
+        "description": "Advanced phase requiring Advanced and Epic recruitment keys; unlocks at approximately 120 days state age."
+      }
+    ]
+  },
+  {
+    "id": "hall-of-heroes",
+    "name": "Hall of Heroes",
+    "category": "Solo",
+    "description": "A recurring event where players use Marks of Valor to redeem rewards including generation-specific heroes, widgets, and fragments. Offers a chance to unlock powerful heroes and gather important resources tied to player progression.",
+    "frequency": "Weekly (Sunday to Tuesday)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Purchase Marks of Valor with Gems",
+      "Redeem rewards using Marks of Valor",
+      "Generation-specific shop access",
+      "Daily pack purchases (max once per day)",
+      "100 free gems daily",
+      "Widget chest purchases at varying costs"
+    ],
+    "rewards": [
+      "Hero of the Generation",
+      "Hero Widgets",
+      "Hero Fragments",
+      "Mythic General Hero Shards",
+      "Gems (100 free daily)"
+    ],
+    "tips": [
+      "Check hero profitability before spending",
+      "Calculate mythic general shards needed for desired star level",
+      "High spenders should prioritize newest generation heroes",
+      "Marks of Valor do not expire and remain usable in respective shops"
+    ],
+    "phases": [
+      {
+        "name": "Generations 1-3",
+        "description": "Earliest hero generations with established reward structures."
+      },
+      {
+        "name": "Generations 4-6",
+        "description": "Mid-tier hero generations with progressive unlock dates."
+      },
+      {
+        "name": "Generations 7-9",
+        "description": "Later hero generations continuing the progression system."
+      },
+      {
+        "name": "Generations 10-12",
+        "description": "Newest hero generations with latest rewards."
+      }
+    ]
+  },
+  {
+    "id": "tundra-adventure",
+    "name": "Tundra Adventure",
+    "category": "Solo",
+    "description": "A 7-day event where players roll dice to gain rewards and adventure coins, which can be exchanged for better rewards. The event comprises four integrated components including a board game, daily missions, a puzzle system, and a shop.",
+    "frequency": "Unknown cycle — appears at developer discretion",
+    "requirements": "None specified",
+    "mechanics": [
+      "Dice rolling (Common Dice: random 1-6, Illusion Dice: chosen 1-6)",
+      "Board movement based on dice results",
+      "Multiple tile types with different reward pools",
+      "XP progression system for Item Tiles",
+      "Daily milestone point accumulation",
+      "Adventure Coin currency collection"
+    ],
+    "rewards": [
+      "Adventure Coins",
+      "Common Dice",
+      "Illusion Dice",
+      "Essence Stones",
+      "Fire Crystals",
+      "Gems",
+      "General Speedups",
+      "Hero Gear XP",
+      "Mythic General Hero Shards",
+      "Resource Supply Chests"
+    ],
+    "tips": [
+      "Keep unused basic dice by delaying Odyssey chest collection",
+      "Purchase Treasure Hunt Tome on day one if interested",
+      "Consider event timing overlap for point optimization"
+    ],
+    "phases": [
+      {
+        "name": "Tundra Adventure",
+        "description": "Main dice-rolling board game component with tiles offering varied rewards."
+      },
+      {
+        "name": "Adventurer Drill",
+        "description": "Daily mission-based progression lasting 7 days with repeating objectives."
+      },
+      {
+        "name": "Odyssey of Adventure",
+        "description": "Puzzle completion through multi-type resource usage missions over 7 days."
+      },
+      {
+        "name": "Adventure Caravan",
+        "description": "Shop system for spending Adventure Coins on limited cosmetics and resources (8-day duration)."
+      }
+    ]
+  },
+  {
+    "id": "fishing-tournament",
+    "name": "Fishing Tournament",
+    "category": "Solo",
+    "description": "A monthly fishing event where players catch fish, treasures, and recruit divers by dragging their hook deep underwater. Each month features a different season with unique fish species and rewards.",
+    "frequency": "Once per month, 3-day duration",
+    "requirements": "None specified",
+    "mechanics": [
+      "Drag finger across screen to fish at varying depths",
+      "Equipment upgrade system (Line, Hook, Sinker up to Level 10)",
+      "Special items: Reel Stabilizer, Lantern, Ocean Scanner (300 gems each)",
+      "Frost Prospect access with daily free map",
+      "Daily fishing attempts every 3 hours",
+      "Points-based mission system resetting daily",
+      "Leaderboard ranking by accumulated fishing points",
+      "Collection system for fish, treasures, items, and divers",
+      "Sunken Treasure Hunt mode (1,500 points per attempt)"
+    ],
+    "rewards": [
+      "Hero XP (5K and 10K variants)",
+      "Enhancement XP Components",
+      "General Speedups (5-minute)",
+      "Lucky Hero Gear Chest",
+      "Skins (Rotten, Furnace)",
+      "Avatar frames",
+      "Nameplates",
+      "30-day leaderboard skin"
+    ],
+    "tips": [
+      "Prioritize upgrading Line and Hook before Sinker",
+      "Use Icefisher Voucher for 1.5x bonus to tokens and points",
+      "Utilize Horn of Poseidon to guarantee specific fish catches",
+      "Equip Ocean Scanner to locate rare fish species",
+      "Save unused items for subsequent fishing events",
+      "In Frost Prospect, gear automatically reaches maximum level"
+    ],
+    "phases": [
+      {
+        "name": "Ice Fishing",
+        "description": "Regular fishing stage with standard mechanics and varying depths."
+      },
+      {
+        "name": "Frost Prospect",
+        "description": "Special area with higher catch rates, guaranteed max-level gear, and exclusive rare fish and divers."
+      }
+    ]
+  },
+  {
+    "id": "trial-event",
+    "name": "Trial Event",
+    "category": "Rookie",
+    "description": "An early-game event available to new players that provides access to Jessie, a Generation 1 hero.",
+    "frequency": "Not specified",
+    "requirements": "Available at game start",
+    "mechanics": [
+      "Hero acquisition",
+      "Early-game progression"
+    ],
+    "rewards": [
+      "Jessie (Generation 1 hero)"
+    ],
+    "tips": [],
+    "phases": []
+  },
+  {
+    "id": "grow-your-heroes",
+    "name": "Grow Your Heroes",
+    "category": "Rookie",
+    "description": "Players upgrade their heroes by using shards to earn points. The event features multiple target point milestones and rank-based rewards.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Shard usage system (basic, purple, yellow shards) worth 15, 50, 125 points respectively",
+      "Target point milestones",
+      "Ranking system",
+      "Mission-based progression"
+    ],
+    "rewards": [
+      "Tech Speed Boosts",
+      "Build Speed Boosts",
+      "Troop Speed Boosts",
+      "Gold Keys",
+      "Resources (meat, wood, coal, iron)"
+    ],
+    "tips": [
+      "Focus on higher-tier shards for more efficient point accumulation",
+      "Plan shard usage to reach target milestones for maximum rewards",
+      "Reference the provided calculator spreadsheet for optimization"
+    ],
+    "phases": []
+  },
+  {
+    "id": "working-overtime",
+    "name": "Working Overtime",
+    "category": "Rookie",
+    "description": "A special event where players earn rewards by completing quests and tasks over a 2-day period. Players accumulate points by using construction and research speedups, with every one minute of speedup generating one point.",
+    "frequency": "Periodic",
+    "requirements": "None specified",
+    "mechanics": [
+      "Earn points by using construction speedups (1 min = 1 point)",
+      "Earn points by using tech speedups (1 min = 1 point)",
+      "Complete target point objectives for milestone rewards",
+      "Ranking system based on accumulated points"
+    ],
+    "rewards": [
+      "Gems (50K, 30K, 18K, 10.8K, 6.5K, 3.8K, 1.9K, 1K based on rank)",
+      "Tech speedups (various durations)",
+      "Build speedups (various durations)",
+      "Troop speedups (various durations)",
+      "Golden Keys (top 3 ranks)",
+      "Resources (meat, wood, coal, iron)"
+    ],
+    "tips": [
+      "Save up construction and general speedups before the event starts",
+      "Focus on using speedups to maximize point accumulation",
+      "Compete for top rank positions to secure gem rewards"
+    ],
+    "phases": []
+  },
+  {
+    "id": "home-and-beyond",
+    "name": "Home & Beyond",
+    "category": "Rookie",
+    "description": "An event that allows players to unlock 3 heroes and obtain hero fragments. An optional paid pack provides additional fragments, manuals, gems, and an emoticon.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Hero unlocking through event participation",
+      "Fragment collection system",
+      "Optional paid pack for enhanced rewards"
+    ],
+    "rewards": [
+      "3 heroes",
+      "Hero fragments",
+      "Additional fragments (paid pack)",
+      "Manuals (paid pack)",
+      "Gems (paid pack)",
+      "Emoticon (paid pack)"
+    ],
+    "tips": [],
+    "phases": []
+  },
+  {
+    "id": "city-development",
+    "name": "City Development",
+    "category": "Rookie",
+    "description": "Players lead survivors to establish a new settlement by completing resource gathering and development targets. The event involves constructing buildings and advancing infrastructure to progress through four ranking tiers.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Accumulate meat and wood resources",
+      "Gather coal and iron materials",
+      "Collect speed-up items (building, tech, troop)",
+      "Raise maximum chief gear score",
+      "Earn points through missions"
+    ],
+    "rewards": [
+      "Gold Keys",
+      "Speed-up tokens (1-hour and 5-minute variants)",
+      "Technology speed-ups",
+      "Building speed-ups",
+      "Troop speed-ups",
+      "Diamonds"
+    ],
+    "tips": [
+      "Focus on chief gear score improvements for consistent point generation",
+      "Prioritize speed-up usage strategically across building, tech, and troop categories",
+      "Utilize provided calculator spreadsheet to optimize progression"
+    ],
+    "phases": [
+      {
+        "name": "Target R1",
+        "description": "Initial resource gathering phase requiring 1,000 meat and 1,000 wood."
+      },
+      {
+        "name": "Target R2",
+        "description": "Expanded resource collection: 10,000 each of meat and wood, plus coal and iron."
+      },
+      {
+        "name": "Target R3",
+        "description": "Specialty items and speed-up accumulation phase."
+      },
+      {
+        "name": "Target R4",
+        "description": "Final advancement stage focusing on skill points and item collection."
+      }
+    ]
+  },
+  {
+    "id": "plan-your-city",
+    "name": "Plan your City",
+    "category": "Rookie",
+    "description": "Players collaborate with survivors to construct and develop a thriving settlement. The event involves completing building and research objectives to accumulate points and earn rewards based on ranking performance.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Construction tasks",
+      "Research advancement",
+      "Power generation through building (1 power = 1 point)",
+      "Power generation through research (1 power = 1 point)",
+      "Point accumulation system",
+      "Ranking-based progression"
+    ],
+    "rewards": [
+      "Gold currency",
+      "Speed-up items (building, research, troop)",
+      "Gold Keys"
+    ],
+    "tips": [
+      "Focus on both construction and research for balanced point generation",
+      "Rank rewards scale based on final leaderboard position"
+    ],
+    "phases": [
+      {
+        "name": "Target 1",
+        "description": "Gather 1,000 Meat and 1,000 Wood (80 points)."
+      },
+      {
+        "name": "Target 2",
+        "description": "Accumulate larger quantities: 10,000 Meat, Wood, Coal, Iron."
+      },
+      {
+        "name": "Target 3",
+        "description": "Collect speed-up items for buildings, research, and troops."
+      },
+      {
+        "name": "Target 4",
+        "description": "Acquire special items and skill components."
+      }
+    ]
+  },
+  {
+    "id": "stand-of-arms",
+    "name": "Stand of Arms",
+    "category": "Rookie",
+    "description": "A competitive event where players engage in strategic warfare by targeting opponents. Players complete missions and rank based on performance across four target tiers.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Target-based gameplay with multiple difficulty levels (R1-R4)",
+      "Point accumulation system",
+      "Chief charm score progression",
+      "Stone resource utilization",
+      "Ranking system (1-100+)"
+    ],
+    "rewards": [
+      "Diamonds (varying amounts by rank)",
+      "Speed-ups (Research, Construction, Training in 5min-1hr durations)",
+      "Golden Keys",
+      "Hero XP",
+      "Resources (Meat, Wood, Coal, Iron)"
+    ],
+    "tips": [
+      "Maximize chief charm score for competitive advantage",
+      "Utilize stone resources efficiently for higher point values",
+      "Plan target selection strategically by difficulty level"
+    ],
+    "phases": [
+      {
+        "name": "Target Completion",
+        "description": "Players complete 4 target ranks with escalating difficulty and rewards."
+      },
+      {
+        "name": "Ranking & Rewards",
+        "description": "Final ranking determines rewards from 1st place through 100th place tiers."
+      }
+    ]
+  },
+  {
+    "id": "trusted-chief",
+    "name": "Trusted Chief",
+    "category": "Rookie",
+    "description": "Players establish themselves as trusted chiefs by completing various objectives including raising chief gear and using speedups. Points are accumulated through multiple tiers to earn ranking-based rewards.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Raise chief gear by 1 level = 3 points",
+      "Use 1 minute of construction speedups = 1 point",
+      "Use 1 minute of research speedups = 1 point",
+      "Use 1 minute of training speedups = 1 point",
+      "Accumulate points to reach target rankings"
+    ],
+    "rewards": [
+      "Diamonds (varying amounts by rank)",
+      "Research speedups (1 hour)",
+      "Construction speedups (1 hour)",
+      "Training speedups (1 hour)",
+      "Gold keys (ranks 1-3)"
+    ],
+    "tips": [
+      "Use a calculator tool to plan point accumulation strategy",
+      "Focus on chief gear upgrades for efficient point generation",
+      "Plan speedup usage strategically across different activity types"
+    ],
+    "phases": []
+  },
+  {
+    "id": "power-up",
+    "name": "Power Up",
+    "category": "Rookie",
+    "description": "Players strengthen their forces by raising power through various in-game activities. The event encourages progression across construction, research, and troop development.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Raise power through construction (1 point per power)",
+      "Raise power through research (1 point per power)",
+      "Raise power through training/promotion of troops (1 point per power)",
+      "Compete against other players for ranking rewards"
+    ],
+    "rewards": [
+      "Diamonds (50,000 for rank 1)",
+      "Research speedups (1-hour and 5-minute variants)",
+      "Construction speedups (1-hour and 5-minute variants)",
+      "Training speedups (1-hour and 5-minute variants)",
+      "Golden keys (3 for rank 1)",
+      "Various resource packages in target point rewards"
+    ],
+    "tips": [
+      "Use the provided calculator spreadsheet to optimize power-raising strategies",
+      "Focus on high-efficiency power gains across all three activity types",
+      "Target competitive rankings for maximum diamond rewards"
+    ],
+    "phases": []
+  },
+  {
+    "id": "war-preparation",
+    "name": "War Preparation",
+    "category": "Rookie",
+    "description": "An event focused on strengthening heroes to overcome challenges. Players complete targets involving resource collection and speedup usage to earn rewards based on ranking.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Target point completion (4 tiers)",
+      "Resource gathering (meat, wood, coal, iron)",
+      "Speedup usage (construction, research, training)",
+      "Hero experience collection",
+      "Gem/download item acquisition",
+      "Points calculation (800 points per stone, 1 point per 1min speedup)"
+    ],
+    "rewards": [
+      "Diamonds (50K to 1K depending on rank)",
+      "1-hour speedups (research, construction, training)",
+      "5-minute speedups",
+      "Gear keys",
+      "Hero experience"
+    ],
+    "tips": [
+      "Prioritize higher ranking tiers for maximum diamond rewards",
+      "Use the provided calculator to optimize speedup allocation",
+      "Complete all four target point tiers for comprehensive rewards"
+    ],
+    "phases": [
+      {
+        "name": "Target R1",
+        "description": "Initial tier requiring 1k meat and 1k wood."
+      },
+      {
+        "name": "Target R2",
+        "description": "Mid-tier requiring 10k meat, wood, coal, and iron."
+      },
+      {
+        "name": "Target R3",
+        "description": "Advanced tier requiring hero experience and multiple speedups."
+      },
+      {
+        "name": "Target R4",
+        "description": "Final tier requiring diamonds and download items."
+      }
+    ]
+  },
+  {
+    "id": "hall-of-chief",
+    "name": "Hall of Chief",
+    "category": "Solo",
+    "description": "A competitive PvP event where players confront other Chiefs in their state. Players must meet daily point requirements using specific items to earn gems and exclusive hero fragments.",
+    "frequency": "Every two weeks",
+    "requirements": "None specified",
+    "mechanics": [
+      "Daily point scoring using required items",
+      "Ranking system with daily positions",
+      "Seasonal structure with varying durations",
+      "Cumulative scoring for final rankings",
+      "Resource management and strategic spending"
+    ],
+    "rewards": [
+      "Gems (up to 20,000 for daily 1st place)",
+      "Hero fragments (Jeronimo in Season 1, Philly in Season 2)",
+      "Exclusive hero access through high rankings"
+    ],
+    "tips": [
+      "Collaborate with other players, especially those with abundant resources",
+      "Wait until many players exhaust resources before competing for top ranks",
+      "Execute strategy before stage resets to secure 1st rank",
+      "Hoard resources for months as a F2P strategy"
+    ],
+    "phases": [
+      {
+        "name": "Season 1",
+        "description": "6-day event with hero Jeronimo obtainable through ranking and fragments."
+      },
+      {
+        "name": "Season 2",
+        "description": "7-day event with hero Philly obtainable through ranking and fragments."
+      }
+    ]
+  },
+  {
+    "id": "romance-season",
+    "name": "Romance Season",
+    "category": "Holiday",
+    "description": "A seasonal celebration of love in the Tundra offering multiple rewards across three sub-events. Players complete daily missions and special activities to earn event currencies exchanged for limited-time rewards.",
+    "frequency": "Seasonal (Valentine's period)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Daily missions that reset at 00:00 UTC",
+      "Three event currencies system",
+      "Petals of Desire reward track",
+      "Silverfrost Shop with milestone and exchange systems",
+      "Bloom Battle world map event with daily attack limit",
+      "Damage-based point accumulation and daily ranking"
+    ],
+    "rewards": [
+      "Flower Points",
+      "Destiny Points",
+      "Silver Shells",
+      "Exclusive limited-time items",
+      "Rosarion Attack Rewards",
+      "Ranking-based rewards",
+      "Epic rewards (with Blossoming Promise pack)"
+    ],
+    "tips": [
+      "Maximize Flower Points, Destiny Points, and Silver Shells through daily mission completion",
+      "Participate in Bloom Battle for additional rewards",
+      "Exchange event currencies before event conclusion to secure limited-time items",
+      "Utilize all 5 daily Bloom Battle attacks as unused attacks don't carry over"
+    ],
+    "phases": [
+      {
+        "name": "Petals of Desire",
+        "description": "Accumulate Flower Points from daily missions to unlock progressive rewards; purchase optional Blossoming Promise pack for doubled rewards."
+      },
+      {
+        "name": "Silverfrost Shop",
+        "description": "Use Destiny Points for milestone unlocks and Silver Shells for direct item exchanges."
+      },
+      {
+        "name": "Bloom Battle",
+        "description": "Defeat the Rosarion daily (5 attacks maximum) to earn rewards based on damage dealt and daily rankings."
+      }
+    ]
+  },
+  {
+    "id": "state-merger",
+    "name": "State Merger",
+    "category": "Solo",
+    "description": "Multiple states merge into the highest-numbered state with repositioned cities, reset alliances, and new competitive opportunities. Players and alliances adapt to a unified battlefield with adjusted resources and rankings.",
+    "frequency": "Periodic (based on server population and developer scheduling)",
+    "requirements": "Must be in an active alliance",
+    "mechanics": [
+      "City teleportation to random location with 24-hour shield",
+      "Alliance building removal with resource refunds",
+      "Territory bonus expiration",
+      "Alliance Banner rebuild with staggered unlock timings",
+      "Facility and Stronghold occupation contests",
+      "Castle Battle for new State President",
+      "Leaderboard data updates",
+      "Hero Rally season reset",
+      "Duplicate name/tag resolution",
+      "Pioneering Points earning through daily tasks"
+    ],
+    "rewards": [
+      "Fire Crystals",
+      "Gems",
+      "Speed-ups (construction, training, research, healing)",
+      "Resources (meat, wood, coal, iron)",
+      "Taming Manuals",
+      "Pet Food",
+      "General Speedups",
+      "Gold Keys"
+    ],
+    "tips": [
+      "Do not dismantle bear traps or banners before merger to receive resource refunds",
+      "Negotiate facility and fortress divisions with other merged states immediately",
+      "Prepare for consecutive Castle Battles occurring three weeks in a row",
+      "Utilize the 24-hour shield to reposition strategically",
+      "Claim the 10 free transfer passes provided in mail"
+    ],
+    "phases": [
+      {
+        "name": "Data Adjustments",
+        "description": "Cities teleport with shields, alliances reset, territories expire, and facilities/strongholds become available for occupation."
+      },
+      {
+        "name": "A New Beginning",
+        "description": "Alliances complete monument missions by achieving territorial control and resource gathering objectives."
+      },
+      {
+        "name": "Pioneering Praises",
+        "description": "Players earn Pioneering Points across five daily categories to unlock progressive chests with valuable rewards."
+      }
+    ]
+  },
+  {
+    "id": "state-transfer-event",
+    "name": "State Transfer Event",
+    "category": "Solo",
+    "description": "An event allowing Chiefs to relocate to different game states. States become eligible when they unlock FC5, with a structured three-phase process for transfers.",
+    "frequency": "Irregularly, typically every 4-6 weeks",
+    "requirements": "Chief power must not exceed the Power Cap; required Furnace level (varies by state age, max level 30); not part of any Alliance; at least 25 days since last transfer; character age within 90/120/180 days of target state",
+    "mechanics": [
+      "Transfer Pass system (1-50 passes needed)",
+      "Transfer Score calculation based on Furnace, Gear, Heroes, Pets, Experts",
+      "Power Cap thresholds set by state presidents",
+      "Special and regular invitation system",
+      "Three-phase event structure",
+      "Leading vs. Ordinary state classification"
+    ],
+    "rewards": [
+      "Successfully relocate to chosen state",
+      "24-hour shield upon arrival",
+      "Arena Points reset to 1,000 for fresh start"
+    ],
+    "tips": [
+      "Follow social media for early announcements 3-4 days prior",
+      "Use /timeline command to check state compatibility",
+      "Presidents can send up to 35 regular invitations",
+      "Special invitations bypass power limits",
+      "Contact state presidents during Phase I to reserve spots"
+    ],
+    "phases": [
+      {
+        "name": "Phase I: Pre-Transfer",
+        "description": "Lasts 3 days. Presidents set Power Caps and review transfer requests. Chiefs browse states and contact presidents for spot reservations."
+      },
+      {
+        "name": "Phase II: Invitational Transfer",
+        "description": "Lasts 2 days. Presidents send invitations to chiefs. Invitees disband troops and transfer to destination states."
+      },
+      {
+        "name": "Phase III: Open Transfer",
+        "description": "Lasts 2 days. Any chief meeting Power Cap limits can transfer without approval, with limited available spots."
+      }
+    ]
+  },
+  {
+    "id": "symphony-of-change",
+    "name": "Symphony Of Change",
+    "category": "Solo",
+    "description": "A puzzle-completion event lasting 7 days where players complete missions to fill in a grid. Appears approximately once per fire crystal generation cycle.",
+    "frequency": "Approximately once per fire crystal generation (every few months)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Complete missions to earn progress",
+      "Fill puzzle grid through row and column completions",
+      "Trailblazer Chest reward for full completion",
+      "Multiple categories: research, troop training, alliance activities, gathering"
+    ],
+    "rewards": [
+      "Fire Crystals (FC)",
+      "Gold Keys",
+      "Mythic Books",
+      "Gems (5,000)",
+      "Resources (iron, coal, meat, wood)",
+      "Alliance gifts and online rewards"
+    ],
+    "tips": [
+      "Consider timing with other ongoing events to optimize points",
+      "Minimum ~€6 spending required for full completion"
+    ],
+    "phases": [
+      {
+        "name": "Mission Completion",
+        "description": "Complete various in-game tasks across 14 mission categories."
+      },
+      {
+        "name": "Puzzle Grid",
+        "description": "Progress unlocks rows (5 completions) and columns (3 completions) with escalating rewards."
+      },
+      {
+        "name": "Trailblazer Chest",
+        "description": "Final reward chest unlocked upon reaching full completion."
+      }
+    ]
+  },
+  {
+    "id": "brother-in-arms",
+    "name": "Brother In Arms (Kill Event)",
+    "category": "Solo",
+    "description": "One of the deadliest events where points are earned by killing or wounding enemy troops, or by losing your own troops. Runs for 2 days during the week of the normal Sunfire Castle Battle.",
+    "frequency": "Once per month, Friday 00:00 UTC to Sunday 00:00 UTC (2 days)",
+    "requirements": "Participation is optional; minimal points can be earned through friendly battles",
+    "mechanics": [
+      "Points awarded based on troop level killed/wounded (1 point for levels 1-2, scaling up to 15 points for level 11)",
+      "Attacking: 35% killed, 10% injured, 55% lightly injured",
+      "Defending: 35% injured, 65% lightly injured",
+      "Alliance rules typically restrict attacks on top 5-10 alliances",
+      "Maximum 2 attacks per city by convention"
+    ],
+    "rewards": [
+      "Target point rewards (vary by state age)",
+      "Ranking rewards for top 100 chiefs with 4,000+ points"
+    ],
+    "tips": [
+      "Use secondary accounts for minimal participation if avoiding combat",
+      "Gathering during event is dangerous and attracts attacks",
+      "Check gatherings at Friday reset for opportunities",
+      "Expect 24-hour advance notification of event start"
+    ],
+    "phases": []
+  },
+  {
+    "id": "officer-project",
+    "name": "Officer Project",
+    "category": "Solo",
+    "description": "A competitive event where players earn points through various in-game activities to climb rankings and earn rewards. Two distinct variants exist: Essence Stone and Charms Design, each with different point requirements.",
+    "frequency": "Recurring (specific intervals not specified)",
+    "requirements": "None specified",
+    "mechanics": [
+      "Point accumulation through multiple activities",
+      "Ranking-based reward tiers (1st through 100th+)",
+      "Target point objectives across 4 reward ranks",
+      "Activity-based point scoring system"
+    ],
+    "rewards": [
+      "Diamonds (varying amounts by rank)",
+      "Speedups (1-hour and 5-minute variants for construction, research, training)",
+      "Gold Keys",
+      "Experience points",
+      "Resources (meat, wood, coal, iron)"
+    ],
+    "tips": [
+      "Use calculators provided to optimize point strategy",
+      "Prioritize high-value activities like Mithril usage (216,000 points)",
+      "Combine multiple activities to accumulate points efficiently",
+      "Plan upgrades strategically to maximize chief score gains"
+    ],
+    "phases": [
+      {
+        "name": "Officer Project Essence Stone",
+        "description": "Focus on chief charm score increases and resource management."
+      },
+      {
+        "name": "Officer Project Charms Design",
+        "description": "Emphasizes chief gear upgrades with separate FC/non-FC target tracks."
+      }
+    ]
+  },
+  {
+    "id": "tundra-arms-league",
+    "name": "Tundra Arms League",
+    "category": "Alliance",
+    "description": "A tournament-style foundry event lasting 18 days where the top 64 legions per zone compete in elimination matches. Members from different alliances can form legions together, and players can switch alliances between battles.",
+    "frequency": "Recurring (specific recurrence interval not specified)",
+    "requirements": "Players must be in their assigned battle alliance at time of battle; R4/R5 must select battle time preferences",
+    "mechanics": [
+      "Elimination tournament with 4 groups of 16 legions",
+      "Teams of 50 players (30 joiners, 20 substitutes)",
+      "Two-day rounds alternating prediction and battle days",
+      "Four elimination phases followed by championship round",
+      "Net points ranking determines final standings",
+      "Match prediction betting with purple and gold tickets",
+      "Five possible battle time slots (2, 7, 12, 14, 19 UTC)"
+    ],
+    "rewards": [
+      "30-day march skins (top 4 legions)",
+      "Island buildings",
+      "Arsenal coins",
+      "Mythic hero general shards",
+      "Mithril",
+      "Fire crystal",
+      "Champion stakes",
+      "Alliance banners and statues",
+      "Alliance HQ skin"
+    ],
+    "tips": [
+      "Maximize legion net points across all matches for better ranking rewards",
+      "Coordinate strong player selection for 50-person team rosters",
+      "Use match stakes to bet strategically on predictions",
+      "Note that TAL island buildings require dedicated pieces, not general shards"
+    ],
+    "phases": [
+      {
+        "name": "Registration and Group Formation",
+        "description": "Alliances register legions; top 64 by power are selected and divided into four groups of 16."
+      },
+      {
+        "name": "Group Elimination Phase",
+        "description": "Four rounds of matches over two-day cycles; predictions occur on day one, battles on day two."
+      },
+      {
+        "name": "Championship Round",
+        "description": "Four zone winners ranked by net points compete in gold/silver bracket structure for finals."
+      }
+    ]
+  },
+  {
+    "id": "tundra-trade-route",
+    "name": "Tundra Trade Route",
+    "category": "Alliance",
+    "description": "A 6-day PvP event where players send out trading trucks for rewards and raid opponents' carts. Players can send their own trucks 4 times daily and raid others 4 times daily, with successful raids yielding a portion of target rewards.",
+    "frequency": "Occurs together with Alliance Showdown every 4 weeks; sometimes runs independently",
+    "requirements": "None; alliance membership helpful",
+    "mechanics": [
+      "Send personal trucks (up to 2 at a time) for ~3.5 hour travel time",
+      "Assign troops to guard trucks against raids",
+      "Refresh trucks using tickets or gems to improve rarity (Normal to SSR)",
+      "Raid other players' trucks up to 4 times daily",
+      "Guaranteed SSR truck after 6 refreshes",
+      "Maximum 2 successful raids per opponent",
+      "Alliance members can help guard trucks for shared rewards",
+      "Can request alliance help once per day"
+    ],
+    "rewards": [
+      "Mythic shards",
+      "Essence stones",
+      "Alloy",
+      "Polish",
+      "Charms",
+      "Gear XP",
+      "Scrolls",
+      "Pet food",
+      "Normal resources",
+      "Alliance Showdown points"
+    ],
+    "tips": [
+      "Target SSR trucks containing needed items during raids",
+      "Use alliance members to defend your trucks for better protection",
+      "Refresh targets for free to find optimal raid targets",
+      "Share roaming trucks in alliance chat for group raids",
+      "Attack opposing alliance trucks to reduce their showdown points"
+    ],
+    "phases": []
+  },
+  {
+    "id": "alliance-showdown",
+    "name": "Alliance Showdown",
+    "category": "Alliance",
+    "description": "A competitive event where alliances compete against similarly-powered alliances from other states through tasks and PvP raids. The event occurs alongside Tundra Trade Routes, involving raiding enemy trade carts for resources.",
+    "frequency": "Every 4 weeks after SvS week",
+    "requirements": "Must be in top 20 alliance within your state; must join alliance before event starts; changing alliances after event start disqualifies participation",
+    "mechanics": [
+      "6 days of alliance tasks similar to SvS and KOI",
+      "Day 6 extends 12 hours into Sunday",
+      "Victory points determine winning alliance",
+      "Tundra Trade Routes PvP raiding runs concurrently",
+      "Cart refresh tickets earned through gameplay",
+      "Gems can be used to refresh carts"
+    ],
+    "rewards": [
+      "Giant Horn decoration (Troop attack 1%)",
+      "Tundra Truck decoration (Troop defence 1%)",
+      "Mythic shards",
+      "Essence stones",
+      "Alloy and polish",
+      "Charms and gear XP",
+      "Scrolls and pet food",
+      "Standard resources"
+    ],
+    "tips": [
+      "Winning alliance requires 7 of 13 victory points to win overall",
+      "300k total points needed to be eligible for rewards",
+      "Star rankings determine Tundra Truck decoration access",
+      "Maximum star rewards achieved at 10+ stars"
+    ],
+    "phases": [
+      {
+        "name": "Alliance Showdown Tasks",
+        "description": "6-day competitive task phase where alliances earn victory points."
+      },
+      {
+        "name": "Tundra Trade Routes",
+        "description": "6-day PvP raiding phase for collecting loot from trade carts."
+      }
+    ]
+  },
+  {
+    "id": "frostdragon-tyrant",
+    "name": "Frostdragon Tyrant",
+    "category": "Alliance",
+    "description": "Chiefs from competing alliances battle for control of the Capital on the Frostdragon Battlefield. The chief with the longest occupation time becomes the Frostdragon Tyrant and receives special privileges for 30 days.",
+    "frequency": "Periodic (specific recurrence not detailed)",
+    "requirements": "Alliance membership required; only top-ranking alliances per zone eligible",
+    "mechanics": [
+      "Capital occupation for personal ranking",
+      "Spire control in 30-minute battle/protection cycles",
+      "Personal Points from battlefield carnage and casualties",
+      "Dragonite resource gathering and alliance crystal skills",
+      "Rally captain system for occupation time tracking",
+      "Infirmary with infinite troop capacity"
+    ],
+    "rewards": [
+      "Occupation-based milestone rewards",
+      "Personal Points ranking rewards",
+      "Alliance Preparation Point bonuses",
+      "Tyrant exclusive title with stat bonuses",
+      "Commendation chests from Tyrant to state members",
+      "First Occupancy Reward for initial Capital capture"
+    ],
+    "tips": [
+      "F2P players should minimize battlefield time and farm Personal Points from small buildings",
+      "Coordinate perfect rally formations with R4/R5 leaders based on generation",
+      "Form inter-server alliances to prevent rally interference while holding Capital",
+      "Heal troops during Phase 5 with 500% healing boost for efficiency"
+    ],
+    "phases": [
+      {
+        "name": "Phase 1: Alliance Sign-up",
+        "description": "Alliance leaders register; Fire Crystals and state strength evaluated."
+      },
+      {
+        "name": "Phase 2: Combatant Dispatch",
+        "description": "Alliances dispatch members; Championship Prediction opens."
+      },
+      {
+        "name": "Phase 3: Eve of Battle",
+        "description": "Final prediction period before battlefield opens."
+      },
+      {
+        "name": "Phase 4: Battlefield Opens",
+        "description": "7-hour period where Capital becomes vulnerable after 1 hour; Spires cycle on 30-minute intervals."
+      },
+      {
+        "name": "Phase 5: Rearmament",
+        "description": "Post-battle recovery with 500% healing speed and 30% healing cost reduction."
+      }
+    ]
+  },
+  {
+    "id": "canyon-clash",
+    "name": "Canyon Clash",
+    "category": "Alliance",
+    "description": "A three-way alliance battle event where up to 2 legions per alliance compete across multiple stages to occupy buildings and control the Frozen Citadel. The alliance with the highest points at the end wins.",
+    "frequency": "Recurring (specific frequency not stated)",
+    "requirements": "Top 20 alliances on Power Leaderboard eligible; Alliance Lv.6+ with 40 logged-in members for second Legion; minimum Furnace Level 16; cannot be offline for 5+ days",
+    "mechanics": [
+      "Fuel-based resource management for deployments and troop actions",
+      "1v1 simultaneous squad battles at fixed times in buildings",
+      "Queue system for troops arriving at occupied buildings",
+      "Guardian appointments boost fuel acquisition rates",
+      "Three alliances in three-way cross-state matchmaking",
+      "Squad advancement and retreat options when 5 squads queue",
+      "NPCs defend buildings until occupied",
+      "12-minute cooldown for battlefield re-entry"
+    ],
+    "rewards": [
+      "Personal Merit (requires 10,000 points minimum)",
+      "Shotchits for Deadshot mini-game",
+      "Refined Fire Crystals",
+      "Alliance ranking rewards based on Legion 1 placement"
+    ],
+    "tips": [
+      "Prioritize fuel conservation and monitor recovery rates",
+      "Occupy strategic chokepoints to block enemy movement",
+      "Concentrate strongest forces at Citadel during final stage",
+      "Establish voice communication for faster coordination",
+      "Never engage solo; emphasize teamwork and squad tactics"
+    ],
+    "phases": [
+      {
+        "name": "Preparations",
+        "description": "Initial 3-minute setup phase."
+      },
+      {
+        "name": "Seize & Conquer",
+        "description": "17-minute phase to occupy neutral and enemy buildings for points."
+      },
+      {
+        "name": "Fortress Occupation",
+        "description": "20-minute phase focusing on strategic Fortress control."
+      },
+      {
+        "name": "Citadel Onslaught",
+        "description": "20-minute final phase with Frozen Citadel unlocked as primary objective."
+      }
+    ]
+  },
+  {
+    "id": "svs-state-of-power",
+    "name": "SVS – State Of Power",
+    "category": "Alliance",
+    "description": "A cross-state competitive event where states with similar power levels are matched and compete through preparation and battle phases. The winning state gains control of the opponent's Sunfire Castle and earns exclusive rewards.",
+    "frequency": "Regular recurring event",
+    "requirements": "Must be in an alliance to participate",
+    "mechanics": [
+      "Matchmaking based on troop power of top 100 chiefs",
+      "Points earned through task completion during preparation phase",
+      "Furnace level determines state point contribution ratio",
+      "Cross-state teleportation to attack opponent cities and castles",
+      "Furnace targeting limited to 3 levels difference",
+      "Troop revival through Rebirth Tomes and potions during Field Triage",
+      "Supreme President appointment for winning alliance"
+    ],
+    "rewards": [
+      "Personal ranking rewards (hero shards, city skins)",
+      "Alliance ranking rewards",
+      "State bonus for preparation phase winner",
+      "Battle phase victory rewards",
+      "Exclusive State Power Shop items (frames, nameplates, march skins)",
+      "Troop revival materials"
+    ],
+    "tips": [
+      "Coordinate with same-state alliances rather than competing internally",
+      "Focus on high-value tasks matching daily requirements",
+      "Upgrade Furnace level to maximize state point contribution",
+      "Use shields strategically when offline during battle phase",
+      "Share Rebirth Tomes with alliance members for efficient troop revival"
+    ],
+    "phases": [
+      {
+        "name": "Matchmaking Phase",
+        "description": "Two-day phase where the system assesses state power and pairs states with similar power levels."
+      },
+      {
+        "name": "Preparation Phase",
+        "description": "Six-day phase where states earn points through task completion. Winners earn state bonus."
+      },
+      {
+        "name": "Battle Phase",
+        "description": "Cross-state combat begins at 10 UTC with Sunfire Castle battle at 12 UTC lasting 5 hours."
+      },
+      {
+        "name": "Field Triage Phase",
+        "description": "Post-battle recovery phase allowing troop revival at 30-90% rates using Rebirth Tomes and potions."
+      }
+    ]
+  },
+  {
+    "id": "foundry-battle",
+    "name": "Foundry Battle",
+    "category": "Alliance",
+    "description": "Chiefs compete in alliance-based battles to control the Imperial Foundry and earn Arsenal Points for their alliance's victory. Top 20 ranked alliances on the Alliance Power Leaderboard are eligible.",
+    "frequency": "Not specified",
+    "requirements": "Top 20 ranked alliances on the Alliance Power Leaderboard; must have joined alliance before registration ends; up to 2 legions with 30 combatants and 10 substitutes each",
+    "mechanics": [
+      "Capture and control buildings to earn Alliance Arsenal Points",
+      "Three battle phases with different contested buildings",
+      "Troops do not die; automatic healing after battle ends",
+      "Temporary Arsenal Points lost upon building control loss",
+      "Weapon Workshops randomly appear in two waves"
+    ],
+    "rewards": [
+      "Alliance Ranking Rewards (based on Legion 1 performance)",
+      "Personal Merit Rewards (based on individual Arsenal Point rankings)",
+      "Shop items refreshing every 14 days",
+      "Hero fragments (specific to player's generation)"
+    ],
+    "tips": [
+      "Always reinforce allies under attack or contesting buildings",
+      "Monitor scattered points on mini-map indicated by yellow dots",
+      "Use Mercenary Camps strategically against enemy buildings",
+      "Activate all tech, VIP bonuses, and buffs before battle",
+      "Control Transit Station for 50% teleport cooldown reduction"
+    ],
+    "phases": [
+      {
+        "name": "Phase 1",
+        "description": "Fight for control of Prototype Sites, Repair Facilities, Boiler Rooms, and Transit Station."
+      },
+      {
+        "name": "Phase 2",
+        "description": "Imperial Foundry, Munitions Warehouse, and Mercenary Camp become contestable."
+      },
+      {
+        "name": "Phase 3",
+        "description": "Weapon Workshops randomly appear across the map in two waves."
+      }
+    ]
+  },
+  {
+    "id": "bear-hunt",
+    "name": "Bear Hunt",
+    "category": "Alliance",
+    "description": "An alliance hunting event where members cooperate to defeat a raging bear. After building a hunting trap (requires level 5+ alliance), R4/R5 leaders can activate the event every two days with a 30-minute time limit.",
+    "frequency": "Every 47.5 hours (alliance can summon once per period); players can participate once every two calendar days",
+    "requirements": "Alliance Level 5; R4 or R5 rank to activate; must complete kindling embers goal first",
+    "mechanics": [
+      "Alliance-wide cooperative raid battle",
+      "30-minute participation window after activation",
+      "Damage scaling based on troop performance",
+      "Arrowhead system for damage upgrades (max level 5, +25% per level)",
+      "Player cooldown resets on second calendar day after participation",
+      "Rally captain leads 3 heroes; joining members contribute 4 additional hero skills",
+      "Troop formations affect battle outcomes"
+    ],
+    "rewards": [
+      "Scaling rewards based on damage dealt",
+      "Better rewards for higher damage contributions"
+    ],
+    "tips": [
+      "Optimal rally captains vary by hero generation; Jeronimo + Mia + latest generation hero recommended",
+      "Use Jessie, Jasser, or Jeronimo as first hero to maximize damage bonuses",
+      "Heavy marksman troop formations (1/1/8 ratio) perform best in later generations",
+      "Save multiple formations to quickly respond when rallies open",
+      "Collect arrowheads from map beasts to upgrade bear damage"
+    ],
+    "phases": [
+      {
+        "name": "Event Activation",
+        "description": "R4/R5 activates event; 30-minute window opens for all alliance members."
+      },
+      {
+        "name": "Rally Formation",
+        "description": "Captain selects 3 heroes and troops; members join with their own formations."
+      },
+      {
+        "name": "Combat",
+        "description": "Combined rally forces attack bear; damage accumulates based on hero skills and troop types."
+      }
+    ]
+  },
+  {
+    "id": "crazy-joe",
+    "name": "Crazy Joe",
+    "category": "Alliance",
+    "description": "Alliance members send reinforcements to each other to earn points while defending against 20 waves of attacks. The event features 21 difficulty levels and lasts approximately 40 minutes.",
+    "frequency": "Twice weekly on Tuesday and Thursday during SvS/KOI/HoC weeks",
+    "requirements": "Must be in an alliance; at least one HQ required to launch",
+    "mechanics": [
+      "Send troops to reinforce alliance partners to earn points",
+      "Defend against 20 attack waves (2 on HQ, 18 on furnace)",
+      "21 difficulty levels with increasing challenge",
+      "Shields do not function during event",
+      "Online status boosts point earnings",
+      "Losing two defenses on a city prevents further points from that city",
+      "Teleporting cancels current event progress"
+    ],
+    "rewards": [
+      "Personal points milestone rewards",
+      "State ranking rewards based on individual placement",
+      "Alliance milestone rewards based on collective points",
+      "Rewards sent next day at 12 UTC (Wednesday/Friday)"
+    ],
+    "tips": [
+      "Send infantry first, then lancers; marksmen contribute minimally",
+      "Coordinate with online alliance members for higher scores",
+      "Before waves 10 and 20, recall stronger hero marches for HQ defense",
+      "Ensure reinforced friends have minimal existing reinforcements",
+      "Do not heal troops to prevent them stealing kills",
+      "Activate all pets and buffs for increased army capacity"
+    ],
+    "phases": [
+      {
+        "name": "Waves 1-9",
+        "description": "Initial waves targeting furnace; standard reinforcement mechanics."
+      },
+      {
+        "name": "generation 10",
+        "description": "First HQ attack; recall troops and send to headquarters defense."
+      },
+      {
+        "name": "Waves 11-19",
+        "description": "Furnace attacks resume after HQ generation."
+      },
+      {
+        "name": "generation 20",
+        "description": "Final HQ attack generation concluding the event."
+      }
+    ]
+  },
+  {
+    "id": "alliance-championship",
+    "name": "Alliance Championship",
+    "category": "Alliance",
+    "description": "An alliance event where 6 alliances compete in 5 rounds with the goal of winning the most rounds to achieve the highest ranking and advance to better reward tiers.",
+    "frequency": "Weekly, runs Monday 00:00 UTC to Monday 00:00 UTC",
+    "requirements": "Furnace Level 10; alliance must have at least 10 members",
+    "mechanics": [
+      "Players register marches in one of three alliance lanes",
+      "Match scores determine fighting order",
+      "6 alliances compete simultaneously across 5 rounds",
+      "Winning requires victory in 3 lanes (3-0) or 2 lanes (2-1)",
+      "Top 20 strongest scores per lane eligible to fight",
+      "Marches can fight maximum 2 times per round",
+      "PvP buffs (minister, pet, battle) apply if active during registration"
+    ],
+    "rewards": [
+      "KO 1: Research speed-ups, meat, wood, coal, iron",
+      "KO 2: Increased quantities of same resources",
+      "Tier-based rewards (Iron through Ultimate)",
+      "Alliance statue gathering boost (3-10% by tier)",
+      "Knight skin set for Ultimate tier (14 days)"
+    ],
+    "tips": [
+      "Popular troop ratio is 50% infantry, 20% lancer, 30% marksman",
+      "Register Tuesday or Wednesday with pet buffs active to maximize score",
+      "Focus on 2 lanes with 40 strongest members",
+      "Never re-register without buffs or lose all buff benefits"
+    ],
+    "phases": [
+      {
+        "name": "Sign-up Phase",
+        "description": "Register march in one lane with desired composition, runs Monday 00:00-Wednesday 23:00 UTC."
+      },
+      {
+        "name": "Matchmaking Phase",
+        "description": "System randomly matches alliance with 5 others of similar tier, runs Wednesday 23:00-Thursday 00:00 UTC."
+      },
+      {
+        "name": "Preparation Phase",
+        "description": "View opposing alliance lanes and manage team positioning across 5 rounds."
+      },
+      {
+        "name": "Battle Phase",
+        "description": "Battles occur in 5 rounds of 1 hour each, ending Saturday 12:00 UTC."
+      },
+      {
+        "name": "Completion Phase",
+        "description": "Final rankings determined, rewards distributed, runs Saturday 12:00-Monday 00:00 UTC."
+      }
+    ]
+  },
+  {
+    "id": "mercenary-prestige",
+    "name": "Mercenary Prestige",
+    "category": "Alliance",
+    "description": "Phaethon Mercenaries have seized control of a nearby mining region and pressed the locals into slavery. Gina's Eagles have accepted a contract to remove them, but she's worried they my be overmatched. So Gina's put word her company would be willing to share the Prestige and Bounty for helping to take down Phaethon.\n\nHelp Gina's Eagles remove Phaethon Mercenaries from the mining region. The event combines personal challenges against individual mercenaries with alliance-wide battles against powerful captains for shared rewards.",
+    "frequency": "Recurring (specific frequency not specified)",
+    "requirements": "None required for personal challenges; R4/R5 members can request captain challenges",
+    "mechanics": [
+      "Scout and defeat Phaethon Mercenaries individually or via rally",
+      "Select difficulty tier and level (Champions, Epic, Legends, Fearless)",
+      "Solo, rally, or alliance help request options for combat",
+      "Alliance members participate in captain battles for collective rewards",
+      "5 free Mercenary Contracts per event for help requests"
+    ],
+    "rewards": [
+      "Mythic General Hero Shards",
+      "Gems",
+      "Time speedups (1-hour and 5K/10K hero speedups)",
+      "Hero experience points",
+      "Fire Crystals",
+      "Chief Gear materials and chests",
+      "Custom resource chests"
+    ],
+    "tips": [
+      "Use alliance help requests to minimize stamina costs",
+      "With Gina 4★, achieve optimal efficiency: 5 help + 20 solo attacks",
+      "Attack captains with 1 troop initially so all members can participate",
+      "Each captain defeats only once per event; ensure enough members online"
+    ],
+    "phases": [
+      {
+        "name": "Mercenary Challenge (Personal)",
+        "description": "1. Chiefs can attempt Mercenary Challenge on multiple difficulties. Chiefs to scout and defeat the Phaethon Soldiers will earn rewards depending on the level of defeated enemies.\n2. Chiefs can also request rallies from allies to help against Phaethon Soldiers above a certain level. Each of these requests will require a Mercenary Contract. Chiefs receive 5 Mercenary Contracts at the start of the event, and unused contracts will be removed at the end."
+      },
+      {
+        "name": "Elite Bounties (Alliance)",
+        "description": "1. R4 or higher officer of alliances where enough members have defeated a certain number of high-level Phaethon Soldiers can ask Gina's Eagles for the right to challenge a Phaethon Captain.\n2. All alliance members will then be able to perticipate in a Phaethon Captain challenge event. Phaethon Captains are extremely powerful. You'll need allies.\n3. Defeat a Phaethon Captain to earn big rewards for all Alliance participants."
+      }
+    ]
+  },
+  {
+    "id": "alliance-mobilization",
+    "name": "Alliance Mobilization",
+    "category": "Alliance",
+    "description": "A competitive monthly event where alliances combine member scores to rank against other servers. Features individual missions and alliance league progression with five tiers offering unique rewards.",
+    "frequency": "Once per month (Monday to Saturday); occurs twice monthly until approximately 13 weeks state age",
+    "requirements": "Alliance membership required",
+    "mechanics": [
+      "Alliance league system with 5 tiers (Rookie, Junior, Senior, Elite, Mythic)",
+      "Top 3 alliances promoted; bottom 3 demoted each cycle",
+      "Combined alliance member scores determine ranking",
+      "Individual missions with color-coded difficulty (blue, purple, orange)",
+      "Exclusive missions refresh daily with increasing cooldowns",
+      "Alliance/Event missions refreshable by R4/R5 members every 30 minutes",
+      "Custom Mission Voucher allows mission selection"
+    ],
+    "rewards": [
+      "Alliance Monument bonuses: +3% to +10% gathering speed by tier",
+      "Personal ranking rewards by tier level",
+      "Alliance ranking rewards by tier level",
+      "Custom Mission Vouchers (2 free per event from Alliance Monuments)"
+    ],
+    "tips": [
+      "Easy tasks include defeating polar terrors, training troops, defeating beasts, and gathering resources",
+      "Hard tasks involve purchasing packs and spending gems",
+      "Use Custom Mission Vouchers on first Exclusive Mission daily for 200% bonus",
+      "Secure high alliance rankings to unlock better monument bonuses"
+    ],
+    "phases": [
+      {
+        "name": "Alliance Competition",
+        "description": "Alliances compete across servers with combined member scores determining league placement."
+      },
+      {
+        "name": "Individual Missions",
+        "description": "Players complete color-coded missions earning points toward personal and alliance rankings."
+      }
+    ]
+  },
+  {
+    "id": "develop-new-tech",
+    "name": "Develop New Tech",
+    "category": "Rookie",
+    "description": "An early-game event that rewards Chiefs for using Research Speedups in the Research Center. Earn points at a 1-minute-to-1-point ratio and climb milestone tiers for gems and Mythic Skill Manuals, plus compete on the state leaderboard.",
+    "frequency": "Early-game — typically during the first generation of a new state",
+    "requirements": "Research Center",
+    "mechanics": [
+      "Earn 1 point per minute of Research Speedup used",
+      "General Speedups also count when used in the Research Center",
+      "Four milestone tiers: 10 / 400 / 1,000 / 2,000 points",
+      "State leaderboard — top 100 players earn bonus gems and speedups",
+      "Points accumulate throughout the event duration"
+    ],
+    "rewards": [
+      "Tier 1 (10 pts): Early milestone rewards",
+      "Tier 2 (400 pts): Mid-tier resources",
+      "Tier 3 (1,000 pts): Enhanced rewards",
+      "Tier 4 (2,000 pts): 4,600 gems + 5 Mythic Skill Manuals of each type",
+      "Top 100 leaderboard: Significant gems and speedups"
+    ],
+    "tips": [
+      "Stockpile Research Speedups before the event starts — do not use them early",
+      "Monitor the Event Calendar so you know when to activate your stockpile",
+      "General Speedups count too, so save all speedup types for Research use during the event",
+      "Keep grinding past Tier 4 to climb the leaderboard for extra rewards",
+      "Coordinate with alliance members to track the event start time"
+    ],
+    "phases": []
+  },
+  {
+    "id": "tundra-star",
+    "name": "Tundra Star",
+    "category": "Rookie",
+    "description": "A new-server event for early-game Chiefs that rewards unlocking and ascending two specific heroes — Molly and Natalia. Appears around day 3 of a new server and offers progression-based rewards tied to hero acquisition and star upgrades.",
+    "frequency": "New server only — appears around Day 3",
+    "requirements": "New server (early state age)",
+    "mechanics": [
+      "Unlock Molly for free via the 7-Day Sign-in Gift rookie event (log in on day 2)",
+      "Unlock Natalia by making any in-game purchase",
+      "Initial rewards unlock upon acquiring each hero",
+      "Additional rewards unlock by ascending heroes to higher star levels",
+      "Rewards are progression-based — each star tier unlocks the next reward tier"
+    ],
+    "rewards": [
+      "Resources and items for unlocking Molly",
+      "Resources and items for unlocking Natalia",
+      "Additional rewards at each hero star ascension tier"
+    ],
+    "tips": [
+      "Molly is completely free — just log in on day 2 of a new server",
+      "For Natalia, the Construction Queue Pack (simultaneous building) or March Queue Pack (6th march slot) are best-value purchases",
+      "A minimal $1 Daily Deal purchase also qualifies to unlock Natalia",
+      "March Queue Pack provides better long-term value than Construction Queue Pack",
+      "Complete this event early — it is only available in the first days of a new server"
+    ],
+    "phases": []
+  },
+  {
+    "id": "daybreak-expedition",
+    "name": "Daybreak Expedition",
+    "category": "Rookie",
+    "description": "Players earn Daybreak Points by completing daily missions and opening reward chests to upgrade their expedition level. The event offers purchasable pass levels for quick progression and additional rewards.",
+    "frequency": "Not specified",
+    "requirements": "None specified",
+    "mechanics": [
+      "Earn Daybreak Points from daily missions",
+      "Open reward chests to gain points",
+      "Upgrade Daybreak Expedition level",
+      "Purchase pass levels for progression boost",
+      "Purchase Morning Glow Pack for additional rewards"
+    ],
+    "rewards": [
+      "Level-based rewards from chests",
+      "Morning Glow Pack rewards",
+      "Unclaimed rewards mailed at event end"
+    ],
+    "tips": [
+      "Unclaimed rewards will be mailed at the end of the event",
+      "Purchase pass levels to progress without consuming existing points"
+    ],
+    "phases": []
+  },
+  {
+    "id": "beast-whisperer",
+    "name": "Beast Whisperer",
+    "category": "Rookie",
+    "description": "A one-time 7-day event triggered upon unlocking your first pet. Players complete daily missions across three categories to earn points and rewards.",
+    "frequency": "One-time only",
+    "requirements": "State age 55 days; Furnace Level 18; build beast cage and capture/tame Cave Hyena",
+    "mechanics": [
+      "Daily login streaks",
+      "Hero recruitment",
+      "Pet upgrades and refinement",
+      "Intel missions completion",
+      "Stamina expenditure",
+      "Polar Terror rallies",
+      "Beast defeats",
+      "Resource gathering",
+      "Gem spending",
+      "Alliance contributions",
+      "Nomadic Merchant trades",
+      "Speedup usage",
+      "Troop training"
+    ],
+    "rewards": [
+      "Beast Whisperer Coins",
+      "Gems",
+      "Pet Guides",
+      "Pet Food",
+      "Common Wild Marks",
+      "Advanced Wild Marks"
+    ],
+    "tips": [
+      "Prioritize completing daily login tasks early for consistent point accumulation",
+      "Focus on pet-related activities (upgrades, refinement) to maximize event efficiency",
+      "Balance high-cost activities like gem spending with alliance contributions",
+      "Coordinate Polar Terror rallies with alliance members for better rewards",
+      "Use speedups strategically to complete troop training objectives"
+    ],
+    "phases": [
+      {
+        "name": "Day 1",
+        "description": "Foundation phase focusing on daily logins, hero recruitment, and pet upgrades."
+      },
+      {
+        "name": "Day 2",
+        "description": "Engagement phase with Intel missions, stamina spending, and pet refinement."
+      },
+      {
+        "name": "Day 3",
+        "description": "Combat phase emphasizing Polar Terror rallies, beast defeats, and resource gathering."
+      },
+      {
+        "name": "Day 4",
+        "description": "Economy phase including gem spending, alliance contributions, and trading."
+      },
+      {
+        "name": "Day 5",
+        "description": "Development phase with speedup usage, troop training, and online rewards."
+      }
+    ]
+  },
+  {
+    "id": "gilded-jade",
+    "name": "Gilded Jade",
+    "category": "Holiday",
+    "description": "A Lunar New Year celebration event featuring festive missions, themed rewards, and limited-time decorations to mark the start of the new year.",
+    "frequency": "Annual — Lunar New Year",
+    "requirements": "None specified",
+    "mechanics": [],
+    "rewards": [
+      "Lunar New Year themed items",
+      "Limited-time decorations",
+      "Festive resources"
+    ],
+    "tips": [],
+    "phases": [],
+    "stub": true
+  },
+  {
+    "id": "new-years-convoy",
+    "name": "New Year's Convoy",
+    "category": "Holiday",
+    "description": "A New Year seasonal event where players participate in convoy-themed missions and activities to earn festive rewards.",
+    "frequency": "Annual — New Year",
+    "requirements": "None specified",
+    "mechanics": [],
+    "rewards": [
+      "New Year themed rewards",
+      "Limited-time items"
+    ],
+    "tips": [],
+    "phases": [],
+    "stub": true
+  },
+  {
+    "id": "new-years-prelude",
+    "name": "New Year's Prelude",
+    "category": "Holiday",
+    "description": "A New Year seasonal event paired with New Year's Convoy, running in the lead-up to the new year with festive missions and exclusive rewards.",
+    "frequency": "Annual — New Year",
+    "requirements": "None specified",
+    "mechanics": [],
+    "rewards": [
+      "New Year themed rewards",
+      "Limited-time items"
+    ],
+    "tips": [],
+    "phases": [],
+    "stub": true
+  },
+  {
+    "id": "thanksgiving",
+    "name": "Thanksgiving",
+    "category": "Holiday",
+    "description": "A Thanksgiving seasonal event celebrating the holiday with themed missions, limited-time decorations, and festive rewards for Chiefs.",
+    "frequency": "Annual — Thanksgiving",
+    "requirements": "None specified",
+    "mechanics": [],
+    "rewards": [
+      "Thanksgiving themed items",
+      "Limited-time decorations",
+      "Festive resources"
+    ],
+    "tips": [],
+    "phases": [],
+    "stub": true
+  },
+  {
+    "id": "tundra-games",
+    "name": "Tundra Games",
+    "category": "Solo",
+    "description": "A multi-part event featuring Jessie and Sergey where players punch Brawler Buddies, rescue kittens, compete in daily King of Treasure challenges, and complete missions — all earning event currencies and milestone rewards.",
+    "frequency": "Irregular",
+    "requirements": "Energized Bread (earned via gameplay or purchased)",
+    "mechanics": [
+      "Camp Frostpunch: spend Energized Bread to punch Brawler Buddies, earning 2 Frostpunch Points per punch",
+      "20% chance to summon Arctic Crusher after defeating a Brawler Buddy — allows 3–15 bonus hits",
+      "Whirlwind Wallop: milestone reward track unlocked by Frostpunch Points, with free and paid tiers",
+      "Kitty Rescue: reflex mini-game — throw kunai to break rotating ice blocks featuring hero Reina",
+      "King of Treasure: 7-stage daily competition with themes — Power Boost, Beast Slay, Hero Development, Train Troops, Hero Gear, Resource Gathering, Chief Gear",
+      "Snowcapped Symphony: mission-based tasks with line completion bonuses and a grand Snowpeak Trove prize",
+      "Energized Bread limit: 3,000 from resource gathering, 7,000 from defeating beasts; unused bread converts to resource chests at event end"
+    ],
+    "rewards": [
+      "Frostpunch Points milestones",
+      "Daily Chest Rewards (300 points/day)",
+      "Whirlwind Wallop milestone rewards",
+      "Kitty Rescue rewards",
+      "King of Treasure daily rewards",
+      "Snowpeak Trove grand prize",
+      "Top-up benefit rewards"
+    ],
+    "tips": [
+      "Hit Brawler Buddies when treasure points exceed 12,000 for better rewards",
+      "Aim for 300 Frostpunch Points daily to claim Daily Chest Rewards",
+      "Unused Energized Bread auto-converts to resource chests at event end — no waste",
+      "Arctic Crusher has a 10% chance of giving 10+ hits; ~0.06% overall chance for grand prize with 10+ hits"
+    ],
+    "phases": [
+      {
+        "name": "Camp Frostpunch",
+        "description": "Core punching mechanic using Energized Bread to attack Brawler Buddies and earn Frostpunch Points."
+      },
+      {
+        "name": "Whirlwind Wallop",
+        "description": "Milestone reward track unlocked by accumulated Frostpunch Points, with free and paid reward tiers."
+      },
+      {
+        "name": "Kitty Rescue",
+        "description": "Reflex mini-game where players throw kunai to break rotating ice blocks to rescue kittens."
+      },
+      {
+        "name": "King of Treasure",
+        "description": "Seven-stage daily competition, one stage per day, each with a different activity theme."
+      },
+      {
+        "name": "Snowcapped Symphony",
+        "description": "Mission-based tasks with line completion bonuses and a grand prize."
+      }
+    ]
+  },
+  {
+    "id": "banquet-stall",
+    "name": "Banquet Stall",
+    "category": "Solo",
+    "description": "A 5-day limited event where players complete Banquet Commission missions to earn Silver Shells and Banquet Points. Silver Shells buy items from the stall; Banquet Points unlock milestone rewards.",
+    "frequency": "Limited-time, 5-day duration",
+    "requirements": "None specified",
+    "mechanics": [
+      "Earn Silver Shells by completing Banquet Commission missions or purchasing packs",
+      "Earn 100 Banquet Points per day (500 total over 5 days)",
+      "Silver Shells used to buy items directly from the stall",
+      "Banquet Points unlock milestone-based reward tiers",
+      "Milestone tiers at 1,000 / 2,000 / 5,000 points require pack purchases",
+      "Unclaimed rewards are mailed to players when the event ends"
+    ],
+    "rewards": [
+      "Milestone rewards at Banquet Point thresholds",
+      "Stall items purchased with Silver Shells",
+      "Higher tiers (1,000 / 2,000 / 5,000 pts): premium rewards requiring pack purchases"
+    ],
+    "tips": [
+      "Free-to-play players can realistically reach the first three milestone tiers only",
+      "Complete all daily Banquet Commissions to maximise free Banquet Points",
+      "Spend Silver Shells before the event ends — unclaimed rewards are mailed but stall purchases are lost"
+    ],
+    "phases": []
+  },
+  {
+    "id": "supply-drop-event",
+    "name": "Supply Drop Event",
+    "category": "Solo",
+    "description": "Locate lost supplies scattered across the Tundra from a crashed bandit airship. Players collect Scattered Supply chests through gem spending, speedup usage, beast defeats, and resource gathering.",
+    "frequency": "Limited-time",
+    "requirements": "None specified",
+    "mechanics": [
+      "Collect Scattered Supply chests through 4 methods, each with individual limits",
+      "Gem spending: 1 chest per 500 gems spent (60 chest cap)",
+      "Speedup usage: 1 chest per hour of speedups used (60 chest cap)",
+      "Beast defeats: 1 chest per beast defeated (120 chest cap — highest limit)",
+      "Resource gathering: 1 chest per qualifying gather (60 chest cap)"
+    ],
+    "rewards": [
+      "Scattered Supplies chests containing Mythic Shards",
+      "Skill Manuals",
+      "Lucky Hero Gear Chests",
+      "Various resources"
+    ],
+    "tips": [
+      "Prioritise beast defeats — they have the highest cap at 120 chests",
+      "Save speedups and gems to use during the event rather than spending beforehand",
+      "Plan resource gathering runs to maximise chest collection before the cap"
+    ],
+    "phases": []
+  }
+]

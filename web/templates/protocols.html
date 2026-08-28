@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Protocols — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Protocol Registry</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Built-in protocols are pre-seeded. Add new ones here after discovering them via the
+  <a href="/history">Discovery report</a> for a capture session.
+</p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Value Field</th><th>Decoder</th></tr>
+    </thead>
+    <tbody>
+      {% for p in protocols %}
+      <tr>
+        <td class="mono">{{ p.protocol_id }}</td>
+        <td>{{ p.name }}</td>
+        <td class="mono">{{ p.value_field or '—' }}</td>
+        <td class="text-muted" style="font-size:.8rem;">{{ p.decoder_class or 'generic sproto scan' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Register New Protocol</h2>
+  <p class="text-muted" style="font-size:.85rem; margin-bottom:.75rem;">
+    Use this after identifying an unknown protocol ID in a discovery report.
+  </p>
+  <div class="form-row cols-3">
+    <div>
+      <label>Protocol ID</label>
+      <input type="number" id="new-id" placeholder="e.g. 8821">
+    </div>
+    <div>
+      <label>Name</label>
+      <input type="text" id="new-name" placeholder="King of Icefield Score">
+    </div>
+    <div>
+      <label>Value Field</label>
+      <input type="text" id="new-field" value="score" placeholder="score / power / points">
+    </div>
+  </div>
+  <button class="btn btn-primary mt-2" onclick="register()">Register</button>
+  <div id="reg-msg" class="mt-1" style="font-size:.85rem;"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function register() {
+  const pid = parseInt(document.getElementById('new-id').value);
+  const name = document.getElementById('new-name').value.trim();
+  const field = document.getElementById('new-field').value.trim() || 'score';
+  if (!pid || !name) { document.getElementById('reg-msg').textContent = 'ID and Name are required.'; return; }
+  fetch('/protocols/register', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({protocol_id: pid, name: name, value_field: field})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'registered') {
+      document.getElementById('reg-msg').textContent = '✓ Registered successfully.';
+      setTimeout(() => location.reload(), 800);
+    } else {
+      document.getElementById('reg-msg').textContent = data.error || 'Error';
+    }
+  });
+}
+</script>
+{% endblock %}

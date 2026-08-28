@@ -1,0 +1,333 @@
+"""Flask routes."""
+import json
+import logging
+import pathlib
+import threading
+import time
+from datetime import datetime
+
+from flask import Blueprint, jsonify, render_template, request, redirect, url_for
+
+import config
+from capture.adb_capture import ADBCapture
+from storage import settings as app_settings
+from calculator.metrics import MetricsCalculator
+from protocol.registry import registry, ProtocolConfig
+from storage.snapshot import SnapshotStore
+
+logger = logging.getLogger(__name__)
+bp = Blueprint("main", __name__)
+
+store = SnapshotStore()
+calculator = MetricsCalculator()
+
+# ------------------------------------------------------------------
+# In-memory capture state (single-user local tool)
+# ------------------------------------------------------------------
+_lock = threading.Lock()
+_capture_state: dict = {
+    "status": "idle",           # idle | capturing | processing | complete | error
+    "session_id": None,
+    "event_id": None,
+    "event_name": None,
+    "phase": None,
+    "message": "",
+    "result": None,
+    "pcap_path": None,
+}
+_capture: ADBCapture | None = None
+_capture_thread: threading.Thread | None = None
+
+
+def _load_events() -> list[dict]:
+    try:
+        return json.loads(pathlib.Path(config.EVENTS_FILE).read_text())
+    except Exception:
+        return []
+
+
+def _make_session_id(event_id: str) -> str:
+    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+    return f"{event_id}-{ts}"
+
+
+# ------------------------------------------------------------------
+# Dashboard
+# ------------------------------------------------------------------
+
+@bp.route("/")
+def index():
+    sessions = store.list_sessions()[:10]
+    with _lock:
+        state = dict(_capture_state)
+    adb_ok = ADBCapture().check_adb_connection()
+    return render_template("index.html", sessions=sessions, state=state, adb_ok=adb_ok)
+
+
+# ------------------------------------------------------------------
+# Events API
+# ------------------------------------------------------------------
+
+@bp.route("/api/events")
+def api_events():
+    return jsonify(_load_events())
+
+
+# ------------------------------------------------------------------
+# Capture lifecycle
+# ------------------------------------------------------------------
+
+@bp.route("/capture/start", methods=["POST"])
+def capture_start():
+    global _capture, _capture_thread
+
+    with _lock:
+        if _capture_state["status"] == "capturing":
+            return jsonify({"error": "Capture already running"}), 400
+
+    data = request.get_json() or {}
+    event_id = data.get("event_id", "unknown")
+    phase = data.get("phase") or None
+
+    # Resolve event name from events.json
+    events = _load_events()
+    event_name = next((e["name"] for e in events if e["id"] == event_id), event_id)
+
+    session_id = _make_session_id(event_id)
+    pcap_path = pathlib.Path(config.DATA_DIR) / f"{session_id}.pcap"
+
+    with _lock:
+        _capture_state.update({
+            "status": "capturing",
+            "session_id": session_id,
+            "event_id": event_id,
+            "event_name": event_name,
+            "phase": phase,
+            "message": "Starting ADB capture...",
+            "result": None,
+            "pcap_path": str(pcap_path),
+        })
+
+    def _do_capture():
+        global _capture
+        cap = ADBCapture()
+        _capture = cap
+        try:
+            cap.root()
+            iface = cap.detect_interface()
+            with _lock:
+                _capture_state["message"] = f"Capturing on interface {iface}..."
+            cap.start_capture(iface)
+        except Exception as exc:
+            with _lock:
+                _capture_state["status"] = "error"
+                _capture_state["message"] = f"Capture failed to start: {exc}"
+            logger.error("Capture start error: %s", exc)
+
+    _capture_thread = threading.Thread(target=_do_capture, daemon=True)
+    _capture_thread.start()
+
+    return jsonify({"session_id": session_id, "status": "capturing"})
+
+
+@bp.route("/capture/stop", methods=["POST"])
+def capture_stop():
+    global _capture
+
+    with _lock:
+        if _capture_state["status"] != "capturing":
+            return jsonify({"error": "No capture running"}), 400
+        state_copy = dict(_capture_state)
+        _capture_state["status"] = "processing"
+        _capture_state["message"] = "Stopping tcpdump and pulling pcap..."
+
+    def _do_stop():
+        global _capture
+        cap = _capture
+        session_id = state_copy["session_id"]
+        pcap_path = state_copy["pcap_path"]
+
+        try:
+            cap.stop_capture()
+            cap.pull_pcap(pcap_path)
+
+            with _lock:
+                _capture_state["message"] = "Processing PCAP..."
+
+            from web.pipeline import process_capture
+            result = process_capture(
+                session_id=session_id,
+                pcap_path=pcap_path,
+                event_id=state_copy["event_id"],
+                event_name=state_copy["event_name"],
+                phase=state_copy["phase"],
+            )
+            with _lock:
+                _capture_state["status"] = "complete"
+                _capture_state["message"] = (
+                    f"Done — {result['total_frames']} frames, "
+                    f"{len(result['protocols_decoded'])} protocols decoded"
+                )
+                _capture_state["result"] = result
+        except Exception as exc:
+            logger.error("Stop/process error: %s", exc)
+            with _lock:
+                _capture_state["status"] = "error"
+                _capture_state["message"] = str(exc)
+            if cap:
+                cap.cancel()
+        finally:
+            _capture = None
+
+    threading.Thread(target=_do_stop, daemon=True).start()
+    return jsonify({"status": "processing"})
+
+
+@bp.route("/capture/status")
+def capture_status():
+    with _lock:
+        return jsonify(dict(_capture_state))
+
+
+# ------------------------------------------------------------------
+# History
+# ------------------------------------------------------------------
+
+@bp.route("/history")
+def history():
+    sessions = store.list_sessions()
+    return render_template("history.html", sessions=sessions)
+
+
+# ------------------------------------------------------------------
+# Discovery report
+# ------------------------------------------------------------------
+
+@bp.route("/discovery/<session_id>")
+def discovery(session_id):
+    report = store.load_discovery(session_id)
+    meta = store.load_meta(session_id)
+    if report is None:
+        return "Discovery report not found", 404
+    registered = {str(p.protocol_id): p.name for p in registry.list_registered()}
+    return render_template(
+        "discovery.html",
+        report=report,
+        meta=meta,
+        registered=registered,
+        session_id=session_id,
+    )
+
+
+# ------------------------------------------------------------------
+# Results / calculator
+# ------------------------------------------------------------------
+
+@bp.route("/results")
+def results():
+    datasets = store.get_all_datasets()
+    sessions = store.list_sessions()
+
+    # Get selected datasets from query params
+    session_a = request.args.get("session_a")
+    proto_a = request.args.get("proto_a")
+    session_b = request.args.get("session_b")
+    proto_b = request.args.get("proto_b")
+
+    metrics = None
+    dataset_a = dataset_b = None
+    error = None
+
+    if session_a and proto_a and session_b and proto_b:
+        try:
+            dataset_a = store.load_dataset(session_a, int(proto_a))
+            dataset_b = store.load_dataset(session_b, int(proto_b))
+            if dataset_a and dataset_b:
+                metric_list = calculator.calculate(dataset_a, dataset_b)
+                metrics = calculator.to_dicts(metric_list)
+            else:
+                error = "One or both selected datasets could not be loaded."
+        except Exception as exc:
+            error = str(exc)
+
+    return render_template(
+        "results.html",
+        datasets=datasets,
+        sessions=sessions,
+        session_a=session_a,
+        proto_a=proto_a,
+        session_b=session_b,
+        proto_b=proto_b,
+        dataset_a=dataset_a,
+        dataset_b=dataset_b,
+        metrics=metrics,
+        error=error,
+    )
+
+
+@bp.route("/api/metrics")
+def api_metrics():
+    session_a = request.args.get("session_a")
+    proto_a = request.args.get("proto_a")
+    session_b = request.args.get("session_b")
+    proto_b = request.args.get("proto_b")
+
+    if not all([session_a, proto_a, session_b, proto_b]):
+        return jsonify({"error": "Missing parameters"}), 400
+
+    dataset_a = store.load_dataset(session_a, int(proto_a))
+    dataset_b = store.load_dataset(session_b, int(proto_b))
+    if not dataset_a or not dataset_b:
+        return jsonify({"error": "Dataset not found"}), 404
+
+    metric_list = calculator.calculate(dataset_a, dataset_b)
+    return jsonify(calculator.to_dicts(metric_list))
+
+
+# ------------------------------------------------------------------
+# Protocol registry management
+# ------------------------------------------------------------------
+
+@bp.route("/protocols")
+def protocols():
+    registered = registry.list_registered()
+    return render_template("protocols.html", protocols=registered)
+
+
+@bp.route("/protocols/register", methods=["POST"])
+def protocols_register():
+    data = request.get_json() or {}
+    try:
+        protocol_id = int(data["protocol_id"])
+        name = str(data["name"]).strip()
+        value_field = str(data.get("value_field", "value")).strip() or "value"
+    except (KeyError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    cfg = ProtocolConfig(
+        protocol_id=protocol_id,
+        name=name,
+        value_field=value_field,
+        decoder_class=None,  # generic sproto scan, no dedicated class needed
+    )
+    registry.register(cfg)
+    registry.save_to_file(config.PROTOCOLS_FILE)
+    return jsonify({"status": "registered", "protocol_id": protocol_id})
+
+
+# ------------------------------------------------------------------
+# Settings
+# ------------------------------------------------------------------
+
+@bp.route("/settings", methods=["GET", "POST"])
+def settings():
+    saved = False
+    if request.method == "POST":
+        adb_path = request.form.get("adb_path", "").strip() or config.ADB_PATH
+        app_settings.save({"adb_path": adb_path})
+        saved = True
+
+    current = app_settings.all_settings()
+    # Test current ADB path
+    adb_ok = ADBCapture(adb_path=current.get("adb_path")).check_adb_connection()
+    return render_template("settings.html", settings=current, adb_ok=adb_ok, saved=saved)

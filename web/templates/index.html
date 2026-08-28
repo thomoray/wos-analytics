@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<!-- ADB status -->
+<div class="card flex gap-1" style="padding:.75rem 1.25rem;">
+  <span class="status-dot {% if adb_ok %}dot-complete{% else %}dot-error{% endif %}"></span>
+  <span style="font-size:.875rem;">
+    {% if adb_ok %}ADB device connected{% else %}No ADB device detected — start MuMu and enable ADB{% endif %}
+  </span>
+</div>
+
+<!-- Capture panel -->
+<div class="card" id="capture-card">
+  <h2>New Capture</h2>
+
+  <div class="form-row cols-2">
+    <div>
+      <label for="event-select">Event</label>
+      <select id="event-select"><option value="">Loading events...</option></select>
+    </div>
+    <div>
+      <label for="phase-select">Phase <span class="text-muted">(optional)</span></label>
+      <select id="phase-select"><option value="">— select event first —</option></select>
+    </div>
+  </div>
+
+  <div class="flex gap-1 mt-1" style="gap:.75rem;">
+    <button class="btn btn-primary" id="btn-start" onclick="startCapture()">Start Capture</button>
+    <button class="btn btn-danger" id="btn-stop" onclick="stopCapture()" disabled>Stop</button>
+  </div>
+
+  <div class="mt-2" id="status-panel" style="display:none;">
+    <div class="flex gap-1">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text" style="font-size:.875rem;"></span>
+    </div>
+    <div id="result-links" class="mt-1" style="display:none; font-size:.875rem;">
+      View: <a id="link-discovery" href="#">Discovery report</a> |
+      <a href="/history">History</a> |
+      <a href="/results">Calculator</a>
+    </div>
+  </div>
+</div>
+
+<!-- Recent sessions -->
+{% if sessions %}
+<div class="card">
+  <h2>Recent Sessions</h2>
+  <table>
+    <thead>
+      <tr><th>Session</th><th>Event</th><th>Phase</th><th>Protocols</th><th>Records</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td class="mono">{{ s.session_id }}</td>
+        <td>{{ s.event_name }}</td>
+        <td>{{ s.phase or '—' }}</td>
+        <td>
+          {% for pid in s.protocols_decoded %}
+            <span class="badge badge-blue">{{ pid }}</span>
+          {% endfor %}
+        </td>
+        <td>
+          {% set total = s.record_counts.values() | sum %}
+          {{ total }}
+        </td>
+        <td>
+          <a href="/discovery/{{ s.session_id }}">Discovery</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+let events = [];
+let pollInterval = null;
+let currentSessionId = null;
+
+// Load events from API
+fetch('/api/events')
+  .then(r => r.json())
+  .then(data => {
+    events = data;
+    const sel = document.getElementById('event-select');
+    sel.innerHTML = '<option value="">— select event —</option>';
+    data.forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e.id;
+      opt.textContent = `${e.name} (${e.category})`;
+      sel.appendChild(opt);
+    });
+  });
+
+document.getElementById('event-select').addEventListener('change', function() {
+  const event = events.find(e => e.id === this.value);
+  const phaseSel = document.getElementById('phase-select');
+  phaseSel.innerHTML = '<option value="">— no phase —</option>';
+  if (event && event.phases && event.phases.length) {
+    event.phases.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.name;
+      opt.textContent = p.name;
+      phaseSel.appendChild(opt);
+    });
+  }
+});
+
+function startCapture() {
+  const eventId = document.getElementById('event-select').value;
+  const phase = document.getElementById('phase-select').value || null;
+  if (!eventId) { alert('Please select an event first.'); return; }
+
+  fetch('/capture/start', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({event_id: eventId, phase: phase})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) { alert(data.error); return; }
+    currentSessionId = data.session_id;
+    document.getElementById('btn-start').disabled = true;
+    document.getElementById('btn-stop').disabled = false;
+    document.getElementById('status-panel').style.display = 'block';
+    document.getElementById('result-links').style.display = 'none';
+    pollInterval = setInterval(pollStatus, 2000);
+    pollStatus();
+  });
+}
+
+function stopCapture() {
+  document.getElementById('btn-stop').disabled = true;
+  fetch('/capture/stop', {method: 'POST'}).then(() => pollStatus());
+}
+
+function pollStatus() {
+  fetch('/capture/status')
+    .then(r => r.json())
+    .then(data => {
+      const dot = document.getElementById('status-dot');
+      const txt = document.getElementById('status-text');
+      const classes = ['dot-idle','dot-capturing','dot-processing','dot-complete','dot-error'];
+      dot.className = 'status-dot dot-' + (data.status || 'idle');
+      txt.textContent = data.message || data.status;
+
+      if (data.status === 'complete' || data.status === 'error') {
+        clearInterval(pollInterval);
+        document.getElementById('btn-start').disabled = false;
+        document.getElementById('btn-stop').disabled = true;
+        if (data.status === 'complete' && data.session_id) {
+          document.getElementById('result-links').style.display = 'block';
+          document.getElementById('link-discovery').href = '/discovery/' + data.session_id;
+        }
+      }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Settings — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Settings</h1>
+
+{% if saved %}
+<div class="alert alert-success">Settings saved.</div>
+{% endif %}
+
+<form method="post" action="/settings">
+  <div class="card">
+    <h2>ADB Configuration</h2>
+    <p class="text-muted" style="font-size:.85rem; margin-bottom:1rem;">
+      Path to the <code>adb</code> executable. MuMu Player ships its own ADB binary —
+      use that path to avoid version conflicts.
+    </p>
+
+    <div class="form-row" style="max-width:600px;">
+      <div>
+        <label for="adb-path">ADB Executable Path</label>
+        <input type="text" id="adb-path" name="adb_path"
+               value="{{ settings.adb_path }}"
+               placeholder="e.g. C:\Program Files\Netease\MuMuPlayer-12.0\shell\adb.exe">
+        <div class="mt-1 flex gap-1" style="gap:.5rem; align-items:center;">
+          <span class="status-dot {% if adb_ok %}dot-complete{% else %}dot-error{% endif %}"></span>
+          <span style="font-size:.8rem; color:{% if adb_ok %}#4caf80{% else %}#e05050{% endif %};">
+            {% if adb_ok %}Device connected{% else %}No device detected with this ADB path{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2" style="display:flex; gap:.75rem; align-items:center;">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <button type="button" class="btn btn-secondary" onclick="testAdb()">Test Connection</button>
+      <span id="test-result" style="font-size:.85rem;"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Common MuMu Paths</h2>
+    <p class="text-muted" style="font-size:.85rem; margin-bottom:.75rem;">
+      Click a path to fill it in automatically.
+    </p>
+    {% set common_paths = [
+      "C:\\Program Files\\Netease\\MuMuPlayer-12.0\\shell\\adb.exe",
+      "C:\\Program Files (x86)\\Netease\\MuMuPlayer-12.0\\shell\\adb.exe",
+      "C:\\Program Files\\Netease\\MuMuPlayerGlobal-12.0\\shell\\adb.exe",
+      "adb"
+    ] %}
+    <div style="display:flex; flex-direction:column; gap:.4rem;">
+      {% for path in common_paths %}
+      <div>
+        <button type="button" class="btn btn-secondary"
+                style="font-family:monospace; font-size:.8rem; text-align:left; width:100%; padding:.4rem .75rem;"
+                onclick="document.getElementById('adb-path').value = this.dataset.path"
+                data-path="{{ path }}">
+          {{ path }}
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function testAdb() {
+  const result = document.getElementById('test-result');
+  result.textContent = 'Testing...';
+  result.style.color = '#888';
+
+  // Save first, then the page reload will show the updated status
+  const path = document.getElementById('adb-path').value;
+  fetch('/settings', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'adb_path=' + encodeURIComponent(path)
+  }).then(() => location.reload());
+}
+</script>
+{% endblock %}
