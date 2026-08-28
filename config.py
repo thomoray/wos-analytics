@@ -70,4 +70,62 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.personal_ranking.CrossStatePersonalRankingDecoder",
     ),
+    # Protocol 3202 is a single generic "Personal Ranking" RPC reused across the
+    # Alliance Rankings hub's tabs — the category is chosen by the paired request,
+    # not the wire protocol_id. These synthetic IDs (320200 + category code) give
+    # each tab its own registry entry; see protocol/known/category_ranking.py.
+    ProtocolConfig(
+        protocol_id=320203,
+        name="Personal Power",
+        value_field="power",
+        decoder_class="protocol.known.category_ranking.PersonalPowerRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320204,
+        name="Kill Count",
+        value_field="kills",
+        decoder_class="protocol.known.category_ranking.KillCountRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320206,
+        name="Exploration Stage",
+        value_field="stage",
+        decoder_class="protocol.known.category_ranking.ExplorationStageRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320207,
+        name="Hero Power",
+        value_field="power",
+        decoder_class="protocol.known.category_ranking.HeroPowerRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320208,
+        name="Hero's Total Power",
+        value_field="power",
+        decoder_class="protocol.known.category_ranking.HeroTotalPowerRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320216,
+        name="Total Pet Power",
+        value_field="power",
+        decoder_class="protocol.known.category_ranking.TotalPetPowerRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320218,
+        name="Island Prosperity",
+        value_field="prosperity",
+        decoder_class="protocol.known.category_ranking.IslandProsperityRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320220,
+        name="The Labyrinth — Total Stages",
+        value_field="stages",
+        decoder_class="protocol.known.category_ranking.LabyrinthStagesRankingDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=320229,
+        name="Total Expert Power",
+        value_field="power",
+        decoder_class="protocol.known.category_ranking.TotalExpertPowerRankingDecoder",
+    ),
 ]
