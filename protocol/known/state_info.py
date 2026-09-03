@@ -25,6 +25,8 @@ import logging
 import time
 
 from protocol.frame_decoder import RawFrame
+from protocol.known.base import decode_by_id
+from protocol.known.name_blob import name_or_rid, text_or_empty
 from protocol.sproto_decoder import fields, number
 
 logger = logging.getLogger(__name__)
@@ -32,44 +34,26 @@ logger = logging.getLogger(__name__)
 WIRE_PROTOCOL_ID = 10920
 
 
-def _president(raw) -> tuple[str | None, int | None]:
-    """[3] is either a utf-8 name or a raw rid blob."""
-    if not isinstance(raw, bytes) or not raw:
-        return None, None
-    try:
-        return raw.decode("utf-8"), None
-    except UnicodeDecodeError:
-        return None, int.from_bytes(raw, "little")
+def _decode(frame: RawFrame):
+    info = fields(fields(frame.body)[1])
+    state = number(info.get(4), default=0)
+    if not state:
+        return None
+    name, rid = name_or_rid(info.get(3))
+    return state, {
+        "state": state,
+        "name": text_or_empty(info.get(0)),
+        "president": name,
+        "president_rid": rid,
+        "leading_emblems": number(info.get(5), default=0),
+        "internal_id": number(info.get(2), default=0) or None,
+        "founded_at": number(info.get(7), default=0) or None,
+        "seen_at": frame.timestamp or time.time(),
+    }
 
 
 def decode_states(frames: list[RawFrame]) -> list[dict]:
-    """Return one dict per distinct state seen in this capture's 10920 responses."""
-    fallback = time.time()
-    out: dict[int, dict] = {}
-    for frame in frames:
-        if not (frame.protocol_type == WIRE_PROTOCOL_ID and frame.is_response):
-            continue
-        try:
-            info = fields(fields(frame.body)[1])
-        except Exception:
-            continue
-
-        state = number(info.get(4, 0))
-        if not state:
-            continue
-        seen_at = frame.timestamp or fallback
-
-        name_raw = info.get(0, b"")
-        president, president_rid = _president(info.get(3, b""))
-        out[state] = {
-            "state": state,
-            "name": name_raw.decode("utf-8", "replace") if isinstance(name_raw, bytes) else "",
-            "president": president,
-            "president_rid": president_rid,
-            "leading_emblems": number(info.get(5, 0)),
-            "internal_id": number(info.get(2, 0)) or None,
-            "founded_at": number(info.get(7, 0)) or None,
-            "seen_at": seen_at,
-        }
+    """One dict per distinct state seen in this capture's 10920 responses."""
+    out = decode_by_id(frames, WIRE_PROTOCOL_ID, _decode)
     logger.info("State info: %d distinct states", len(out))
-    return list(out.values())
+    return out

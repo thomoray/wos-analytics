@@ -8,16 +8,18 @@ Two kinds of files live under data/:
     real wire protocol, holding every category it fans out into, updated in
     place on each capture. This subdirectory is deliberately outside every
     glob below (*_meta.json, *_[0-9]*.json) so the history readers never see it.
+
+Accumulating directories keyed by a stable id (states.json, chiefs.json) live
+in storage/directories.py.
 """
-import json
 import logging
-import os
 import pathlib
 import time
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field
 
 import config
 from protocol.known.base import PlayerRecord
+from storage.io import dataclass_from_dict, read_json, write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -30,21 +32,6 @@ def record_to_dict(r: PlayerRecord) -> dict:
         "value": r.value,
         "rank": r.rank,
     }
-
-
-def _atomic_write(path: pathlib.Path, text: str) -> None:
-    """Write via a temp file + os.replace so a concurrent reader (the web
-    server) never sees a half-written file. Always UTF-8 — in-game names carry
-    CJK / decorative Unicode that the Windows default codepage can't encode."""
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
-
-
-def _kwargs_for(cls, data: dict) -> dict:
-    """Keep only keys that are real fields of `cls` — tolerates older files."""
-    known = {f.name for f in fields(cls)}
-    return {k: v for k, v in data.items() if k in known}
 
 
 @dataclass
@@ -111,7 +98,7 @@ class SnapshotStore:
 
     def save_meta(self, meta: SessionMeta) -> None:
         path = self.data_dir / f"{meta.session_id}_meta.json"
-        _atomic_write(path, json.dumps(asdict(meta), indent=2))
+        write_json_atomic(path, asdict(meta))
         logger.info("Saved session meta: %s", path.name)
 
     def save_dataset(
@@ -131,104 +118,29 @@ class SnapshotStore:
             records=[record_to_dict(r) for r in records],
         )
         path = self.data_dir / f"{session_id}_{protocol_id}.json"
-        _atomic_write(path, json.dumps(asdict(dataset), indent=2))
+        write_json_atomic(path, asdict(dataset))
         logger.info("Saved %d records for protocol %d → %s", len(records), protocol_id, path.name)
         return path
 
     def save_discovery(self, session_id: str, report_dict: dict) -> None:
         path = self.data_dir / f"{session_id}_discovery.json"
-        _atomic_write(path, json.dumps(report_dict, indent=2))
+        write_json_atomic(path, report_dict)
         logger.info("Saved discovery report: %s", path.name)
 
-    def save_event_schedule(self, session_id: str, activities: list[dict]) -> None:
-        """Latest-only snapshot of the in-game Events calendar (protocol 9901)."""
+    def save_event_schedule(self, session_id: str, activities: list[dict]) -> dict:
+        """Latest-only snapshot of the in-game Events calendar (protocol 9901).
+        Returns the payload it wrote."""
         payload = {
             "session_id": session_id,
             "captured_at": time.time(),
             "activities": activities,
         }
-        _atomic_write(self.data_dir / "event_schedule.json", json.dumps(payload, indent=2))
+        write_json_atomic(self.data_dir / "event_schedule.json", payload)
         logger.info("Saved event schedule: %d activities", len(activities))
+        return payload
 
     def load_event_schedule(self) -> dict | None:
-        path = self.data_dir / "event_schedule.json"
-        if not path.exists():
-            return None
-        try:
-            return json.loads(path.read_text())
-        except Exception:
-            return None
-
-    def merge_states(self, states: list[dict]) -> int:
-        """Upsert per-state records into data/states.json, keyed by state number.
-
-        Each capture only touches the states it saw; the rest of the file is
-        left intact. Returns the resulting total count.
-        """
-        path = self.data_dir / "states.json"
-        existing: dict[int, dict] = {}
-        if path.exists():
-            try:
-                for row in json.loads(path.read_text(encoding="utf-8")):
-                    existing[row["state"]] = row
-            except Exception as exc:
-                logger.warning("Could not read states.json, starting fresh: %s", exc)
-        for s in states:
-            cur = existing.get(s["state"], {})
-            # Older re-processed pans must not clobber newer state data.
-            if s.get("seen_at", 0) >= cur.get("seen_at", 0):
-                existing[s["state"]] = {**cur, **s}
-            else:
-                existing[s["state"]] = {**s, **cur}
-        ordered = [existing[k] for k in sorted(existing)]
-        _atomic_write(path, json.dumps(ordered, indent=2, ensure_ascii=False))
-        logger.info("Merged %d states → states.json (%d total)", len(states), len(ordered))
-        return len(ordered)
-
-    def load_states(self) -> list[dict]:
-        path = self.data_dir / "states.json"
-        if not path.exists():
-            return []
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            return []
-
-    def merge_chiefs(self, chiefs: list[dict]) -> int:
-        """Upsert Chief Profile records into data/chiefs.json, keyed by player
-        id. Field-level merge — a sparse "viewed player" record never blanks
-        out fields a richer capture already has. Returns the total count.
-        """
-        path = self.data_dir / "chiefs.json"
-        existing: dict[int, dict] = {}
-        if path.exists():
-            try:
-                for row in json.loads(path.read_text(encoding="utf-8")):
-                    existing[row["player_id"]] = row
-            except Exception as exc:
-                logger.warning("Could not read chiefs.json, starting fresh: %s", exc)
-        for c in chiefs:
-            cur = existing.get(c["player_id"], {})
-            newer = c.get("seen_at", 0) >= cur.get("seen_at", 0)
-            for k, v in c.items():
-                if v is None:
-                    continue
-                if newer or k not in cur:
-                    cur[k] = v
-            existing[c["player_id"]] = cur
-        ordered = [existing[k] for k in sorted(existing)]
-        _atomic_write(path, json.dumps(ordered, indent=2, ensure_ascii=False))
-        logger.info("Merged %d chief profiles → chiefs.json (%d total)", len(chiefs), len(ordered))
-        return len(ordered)
-
-    def load_chiefs(self) -> list[dict]:
-        path = self.data_dir / "chiefs.json"
-        if not path.exists():
-            return []
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            return []
+        return read_json(self.data_dir / "event_schedule.json", None)
 
     # ------------------------------------------------------------------
     # Write — merged "latest" state
@@ -251,12 +163,11 @@ class SnapshotStore:
             current.categories[str(cat.protocol_id)] = cat
         current.updated_at = time.time()
 
-        payload = {
+        write_json_atomic(self._latest_path(wire_id), {
             "wire_protocol_id": current.wire_protocol_id,
             "updated_at": current.updated_at,
             "categories": {k: asdict(v) for k, v in current.categories.items()},
-        }
-        _atomic_write(self._latest_path(wire_id), json.dumps(payload, indent=2))
+        })
         logger.info(
             "Merged %d categor%s into latest/%d.json",
             len(categories), "y" if len(categories) == 1 else "ies", wire_id,
@@ -270,106 +181,64 @@ class SnapshotStore:
     def list_sessions(self) -> list[SessionMeta]:
         metas = []
         for path in self.data_dir.glob("*_meta.json"):
-            try:
-                data = json.loads(path.read_text())
-                metas.append(SessionMeta(**_kwargs_for(SessionMeta, data)))
-            except Exception as exc:
-                logger.warning("Skipping corrupt meta %s: %s", path.name, exc)
+            data = read_json(path, None)
+            if data is not None:
+                metas.append(dataclass_from_dict(SessionMeta, data))
         metas.sort(key=lambda m: m.captured_at, reverse=True)
         return metas
 
     def load_meta(self, session_id: str) -> SessionMeta | None:
-        path = self.data_dir / f"{session_id}_meta.json"
-        if not path.exists():
-            return None
-        try:
-            return SessionMeta(**_kwargs_for(SessionMeta, json.loads(path.read_text())))
-        except Exception:
-            return None
+        data = read_json(self.data_dir / f"{session_id}_meta.json", None)
+        return dataclass_from_dict(SessionMeta, data) if data is not None else None
 
     def load_dataset(self, session_id: str, protocol_id: int) -> ProtocolDataset | None:
-        path = self.data_dir / f"{session_id}_{protocol_id}.json"
-        if not path.exists():
-            return None
-        try:
-            data = json.loads(path.read_text())
-            return ProtocolDataset(**data)
-        except Exception as exc:
-            logger.warning("Failed to load dataset %s: %s", path.name, exc)
-            return None
+        data = read_json(self.data_dir / f"{session_id}_{protocol_id}.json", None)
+        return ProtocolDataset(**data) if data is not None else None
 
     def load_discovery(self, session_id: str) -> dict | None:
-        path = self.data_dir / f"{session_id}_discovery.json"
-        if not path.exists():
-            return None
-        try:
-            return json.loads(path.read_text())
-        except Exception:
-            return None
+        return read_json(self.data_dir / f"{session_id}_discovery.json", None)
 
     def list_datasets_for_session(self, session_id: str) -> list[ProtocolDataset]:
-        datasets = []
+        out = []
         for path in self.data_dir.glob(f"{session_id}_[0-9]*.json"):
-            try:
-                data = json.loads(path.read_text())
-                datasets.append(ProtocolDataset(**data))
-            except Exception:
-                pass
-        return datasets
+            data = read_json(path, None)
+            if data is not None:
+                out.append(ProtocolDataset(**data))
+        return out
 
     def get_all_datasets(self) -> list[ProtocolDataset]:
         """Return all per-session protocol datasets, newest first.
 
         Globs data/ only (non-recursive) — data/latest/*.json is invisible here.
         """
-        datasets = []
+        out = []
         for path in self.data_dir.glob("*_[0-9]*.json"):
             if "_meta" in path.name or "_discovery" in path.name:
                 continue
-            try:
-                data = json.loads(path.read_text())
-                datasets.append(ProtocolDataset(**data))
-            except Exception:
-                pass
-        datasets.sort(key=lambda d: d.captured_at, reverse=True)
-        return datasets
+            data = read_json(path, None)
+            if data is not None:
+                out.append(ProtocolDataset(**data))
+        out.sort(key=lambda d: d.captured_at, reverse=True)
+        return out
 
     # ------------------------------------------------------------------
     # Read — merged "latest" state
     # ------------------------------------------------------------------
 
     def load_latest(self, wire_id: int) -> LatestProtocolFile | None:
-        path = self._latest_path(wire_id)
-        if not path.exists():
+        data = read_json(self._latest_path(wire_id), None)
+        if data is None:
             return None
         try:
-            data = json.loads(path.read_text())
             return LatestProtocolFile(
                 wire_protocol_id=data["wire_protocol_id"],
                 updated_at=data.get("updated_at", 0.0),
-                categories={
-                    k: LatestCategory(**v) for k, v in data.get("categories", {}).items()
-                },
+                categories={k: LatestCategory(**v) for k, v in data.get("categories", {}).items()},
             )
         except Exception as exc:
-            logger.warning("Failed to load latest/%s.json: %s", wire_id, exc)
+            logger.warning("Malformed latest/%s.json: %s", wire_id, exc)
             return None
 
     def load_latest_category(self, wire_id: int, protocol_id: int) -> LatestCategory | None:
         latest = self.load_latest(wire_id)
-        if latest is None:
-            return None
-        return latest.categories.get(str(protocol_id))
-
-    def list_latest(self) -> list[LatestProtocolFile]:
-        out = []
-        for path in self.latest_dir.glob("*.json"):
-            try:
-                wire_id = int(path.stem)
-            except ValueError:
-                continue
-            latest = self.load_latest(wire_id)
-            if latest is not None:
-                out.append(latest)
-        out.sort(key=lambda f: f.updated_at, reverse=True)
-        return out
+        return latest.categories.get(str(protocol_id)) if latest else None

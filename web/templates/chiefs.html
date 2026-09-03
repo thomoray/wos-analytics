@@ -17,8 +17,7 @@
 {% else %}
 <div class="card">
   <div class="flex" style="justify-content:space-between; margin-bottom:.75rem; gap:1rem; flex-wrap:wrap;">
-    <input type="text" id="filter" placeholder="Filter by name, ID or state..." style="max-width:300px;"
-           oninput="applyFilter()">
+    <input type="text" id="filter" placeholder="Filter by name, ID or state..." style="max-width:300px;">
     <span class="text-muted" style="font-size:.8rem;" id="count-label">{{ rows | length }} chiefs</span>
   </div>
 
@@ -53,8 +52,8 @@
         <td class="text-muted" style="font-size:.8rem;">{{ r.seen_at | int | timestamp_to_str if r.seen_at else '—' }}</td>
       </tr>
       {% if r.power_breakdown %}
-      <tr class="breakdown-row" style="display:none;" data-for="{{ r.player_id }}">
-        <td colspan="7" class="text-muted" style="font-size:.78rem; padding-left:1.5rem;">
+      <tr class="detail-row" style="display:none;">
+        <td colspan="7">
           {% for slot, val in r.power_breakdown | dictsort(by='value') | reverse %}
             {% if val %}<span style="margin-right:1rem;">{{ power_slots.get(slot, 'slot ' ~ slot) }}: <span class="mono">{{ '{:,}'.format(val) }}</span></span>{% endif %}
           {% endfor %}
@@ -70,65 +69,8 @@
 {% endblock %}
 
 {% block scripts %}
-<style>
-  #chiefs-table th .sort-ind { font-size:.7rem; color:var(--text-muted); }
-  #chiefs-table tbody tr:not(.breakdown-row) { cursor:pointer; }
-</style>
+<style>#chiefs-table tbody tr:not(.detail-row) { cursor: pointer; }</style>
 <script>
-const table = document.getElementById('chiefs-table');
-let sortState = { key: 'power', dir: -1 };
-
-function applyFilter() {
-  const q = document.getElementById('filter').value.trim().toLowerCase();
-  let visible = 0;
-  table.querySelectorAll('tbody tr:not(.breakdown-row)').forEach(row => {
-    const match = !q || row.dataset.search.includes(q);
-    row.style.display = match ? '' : 'none';
-    const bd = row.nextElementSibling;
-    if (bd && bd.classList.contains('breakdown-row')) bd.style.display = 'none';
-    if (match) visible++;
-  });
-  document.getElementById('count-label').textContent = visible + ' of '
-    + table.querySelectorAll('tbody tr:not(.breakdown-row)').length + ' chiefs';
-}
-
-function sortBy(key, type) {
-  sortState.dir = (sortState.key === key) ? -sortState.dir : 1;
-  sortState.key = key;
-  const tbody = table.querySelector('tbody');
-  const groups = [];
-  tbody.querySelectorAll('tr:not(.breakdown-row)').forEach(row => {
-    const bd = row.nextElementSibling;
-    groups.push([row, (bd && bd.classList.contains('breakdown-row')) ? bd : null]);
-  });
-  groups.sort((a, b) => {
-    let av = a[0].dataset[key], bv = b[0].dataset[key];
-    if (type === 'num') { av = Number(av); bv = Number(bv); }
-    if (av < bv) return -sortState.dir;
-    if (av > bv) return sortState.dir;
-    return 0;
-  });
-  const frag = document.createDocumentFragment();
-  groups.forEach(([row, bd]) => { frag.appendChild(row); if (bd) frag.appendChild(bd); });
-  tbody.appendChild(frag);
-  table.querySelectorAll('th .sort-ind').forEach(s => s.textContent = '');
-  const th = table.querySelector(`th[data-sort="${key}"] .sort-ind`);
-  if (th) th.textContent = sortState.dir === 1 ? '▲' : '▼';
-}
-
-table.querySelectorAll('th[data-sort]').forEach(th => {
-  th.addEventListener('click', () => sortBy(th.dataset.sort, th.dataset.type));
-});
-table.querySelector('tbody').addEventListener('click', e => {
-  const row = e.target.closest('tr');
-  if (!row || row.classList.contains('breakdown-row')) return;
-  const bd = row.nextElementSibling;
-  if (bd && bd.classList.contains('breakdown-row')) {
-    bd.style.display = bd.style.display === 'none' ? '' : 'none';
-  }
-});
-
-const ind = table.querySelector('th[data-sort="power"] .sort-ind');
-if (ind) ind.textContent = '▼';
+  initSortableTable('chiefs-table', { defaultKey: 'power', defaultDir: -1, unit: 'chiefs', grouped: true });
 </script>
 {% endblock %}

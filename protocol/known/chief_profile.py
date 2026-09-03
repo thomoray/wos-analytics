@@ -26,75 +26,50 @@ import logging
 import time
 
 from protocol.frame_decoder import RawFrame
-from protocol.sproto_decoder import fields, records
+from protocol.known.base import decode_by_id
+from protocol.sproto_decoder import fields, number, records
 
 logger = logging.getLogger(__name__)
 
 WIRE_PROTOCOL_ID = 1010
 
 
-def _num(v):
-    if isinstance(v, int):
-        return v
-    if isinstance(v, bytes) and 0 < len(v) <= 8:
-        return int.from_bytes(v, "little")
-    return None
-
-
 def _power_breakdown(blob) -> dict | None:
-    if not isinstance(blob, bytes):
+    if not isinstance(blob, (bytes, bytearray)):
         return None
-    out: dict[str, int] = {}
     try:
-        for rec in records(blob):
-            slot = _num(rec.get(0))
-            if slot is not None:
-                out[str(slot)] = _num(rec.get(1)) or 0
+        out = {str(number(r.get(0))): number(r.get(1), default=0)
+               for r in records(blob) if number(r.get(0), default=None) is not None}
     except Exception:
         return None
     return out or None
 
 
+def _decode(frame: RawFrame):
+    d = fields(frame.body)
+    pid = number(d.get(9), default=0)
+    if not pid:
+        return None
+    avatar = d.get(10)
+    name = d.get(0)
+    return pid, {
+        "player_id": pid,
+        "name": name.decode("utf-8", "replace") if isinstance(name, bytes) else None,
+        "power": number(d.get(4), default=None),
+        "level": number(d.get(14), default=None),
+        "state": number(d.get(5), default=None),
+        "initial_state": number(d.get(34), default=None),
+        "alliance_rid": number(d.get(3), default=None),
+        "world": number(d.get(7), default=None),
+        "avatar": avatar.decode("utf-8", "replace")
+        if isinstance(avatar, bytes) and b"/" in avatar else None,
+        "power_breakdown": _power_breakdown(d.get(15)),
+        "seen_at": frame.timestamp or time.time(),
+    }
+
+
 def decode_chiefs(frames: list[RawFrame]) -> list[dict]:
     """One dict per distinct player whose Chief Profile (1010) appears here."""
-    fallback = time.time()
-    out: dict[int, dict] = {}
-    for frame in frames:
-        if frame.protocol_type != WIRE_PROTOCOL_ID:
-            continue
-        if not (frame.is_response or frame.is_push):
-            continue
-        try:
-            d = fields(frame.body)
-        except Exception:
-            continue
-        seen_at = frame.timestamp or fallback
-
-        pid = _num(d.get(9))
-        if not pid:
-            continue
-
-        name = d.get(0)
-        avatar = d.get(10)
-        rec = {
-            "player_id": pid,
-            "name": name.decode("utf-8", "replace") if isinstance(name, bytes) else None,
-            "power": _num(d.get(4)),
-            "level": _num(d.get(14)),
-            "state": _num(d.get(5)),
-            "initial_state": _num(d.get(34)),
-            "alliance_rid": _num(d.get(3)) or None,
-            "world": _num(d.get(7)),
-            "avatar": avatar.decode("utf-8", "replace")
-            if isinstance(avatar, bytes) and b"/" in avatar else None,
-            "power_breakdown": _power_breakdown(d.get(15)),
-            "seen_at": seen_at,
-        }
-        merged = dict(out.get(pid, {}))
-        for k, v in rec.items():
-            if v is not None or k not in merged:
-                merged[k] = v
-        out[pid] = merged
-
+    out = decode_by_id(frames, WIRE_PROTOCOL_ID, _decode, pushes=True)
     logger.info("Chief profiles: %d players", len(out))
-    return list(out.values())
+    return out

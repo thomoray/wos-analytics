@@ -134,6 +134,12 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: var(--row-hover); }
 
+    /* Sortable/filterable data tables (see static/js/tablesort.js) */
+    th[data-sort] { cursor: pointer; }
+    th[data-sort]:hover { color: var(--text); }
+    th .sort-ind { font-size: .7rem; color: var(--text-muted); }
+    .detail-row td { font-size: .78rem; color: var(--text-muted); padding-left: 1.5rem; }
+
     .badge { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 600; }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
     .badge-green { background: var(--green-soft); color: var(--green); }
@@ -240,6 +246,7 @@
     updateThemeIcon();
     markActiveNavLink();
   </script>
+  <script src="/static/js/tablesort.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

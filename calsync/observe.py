@@ -7,18 +7,20 @@ capture actually saw: names (from data/activity_names.json), absolute UTC
 windows, and the computed rotation window.
 """
 import datetime
-import json
 import logging
 import pathlib
 
 import config
 from calsync import rotation
-from protocol.known.event_schedule import load_names
+from protocol.known.event_schedule import ACTIVITY_NAMES_FILE, load_names
+from storage.io import write_json_atomic, write_text_atomic
 
 logger = logging.getLogger(__name__)
 
-UPDATE_MD = pathlib.Path(config.DATA_DIR) / "calendar_update.md"
-UPDATE_JSON = pathlib.Path(config.DATA_DIR) / "calendar_update.json"
+DATA_DIR = pathlib.Path(config.DATA_DIR)
+UPDATE_MD = DATA_DIR / "calendar_update.md"
+UPDATE_JSON = DATA_DIR / "calendar_update.json"
+_SCHEDULE_FILE = DATA_DIR / "event_schedule.json"
 
 
 def _iso(ts: float) -> str:
@@ -118,21 +120,28 @@ def to_markdown(obs: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_update_from_store(store) -> str:
-    """Fresh markdown from the latest event_schedule.json (or a placeholder)."""
-    schedule = store.load_event_schedule()
-    if not schedule:
-        return "# Observed event schedule\n\nNo event schedule captured yet.\n"
-    return to_markdown(build_observation(schedule))
-
-
 def write_update(schedule: dict) -> dict:
     obs = build_observation(schedule)
-    UPDATE_JSON.parent.mkdir(parents=True, exist_ok=True)
-    UPDATE_JSON.write_text(json.dumps(obs, indent=2))
-    UPDATE_MD.write_text(to_markdown(obs), encoding="utf-8")
+    write_json_atomic(UPDATE_JSON, obs)
+    write_text_atomic(UPDATE_MD, to_markdown(obs))
     logger.info(
         "Calendar update written: %d activities, %d unmapped → %s",
         len(obs["activities"]), len(obs["unmapped"]), UPDATE_MD.name,
     )
     return obs
+
+
+def current_markdown(store) -> str:
+    """The /calendar page body. Serve the file the pipeline already wrote;
+    rebuild it only if the schedule or name map has changed since."""
+    schedule = store.load_event_schedule()
+    if not schedule:
+        return "# Observed event schedule\n\nNo event schedule captured yet.\n"
+    inputs_mtime = max(
+        (p.stat().st_mtime for p in (_SCHEDULE_FILE, ACTIVITY_NAMES_FILE) if p.exists()),
+        default=0,
+    )
+    if UPDATE_MD.exists() and UPDATE_MD.stat().st_mtime >= inputs_mtime:
+        return UPDATE_MD.read_text(encoding="utf-8")
+    write_update(schedule)                       # refresh the on-disk copy too
+    return UPDATE_MD.read_text(encoding="utf-8")

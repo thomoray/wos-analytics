@@ -136,18 +136,20 @@ class ADBCapture:
     # Internal helpers
     # ------------------------------------------------------------------
 
+    def _adb(self, args: list[str], *, serial: str | None = None, timeout: int = 10) -> str:
+        """One-shot adb invocation → stdout (empty on failure). Unlike `_run`,
+        does not go through `_resolve_serial`, so it's safe during discovery."""
+        prefix = [self.adb_path, "-s", serial] if serial else [self.adb_path]
+        try:
+            return subprocess.run(prefix + args, capture_output=True, text=True, timeout=timeout).stdout
+        except Exception as exc:
+            logger.warning("adb %s failed: %s", " ".join(args), exc)
+            return ""
+
     def _list_attached(self) -> list[dict]:
         """[{serial, model}, ...] for attached, authorised devices."""
-        try:
-            result = subprocess.run(
-                [self.adb_path, "devices", "-l"],
-                capture_output=True, text=True, timeout=10,
-            )
-        except Exception as exc:
-            logger.warning("adb devices failed: %s", exc)
-            return []
         out = []
-        for line in result.stdout.splitlines():
+        for line in self._adb(["devices", "-l"]).splitlines():
             if not line or line.startswith("List"):
                 continue
             parts = line.split()
@@ -160,26 +162,15 @@ class ADBCapture:
     def _android_id(self, serial: str) -> str:
         """Stable per-emulator-instance id — MuMu exposes one instance under
         several adb serials, and they all share this."""
-        try:
-            r = subprocess.run(
-                [self.adb_path, "-s", serial, "shell", "settings", "get", "secure", "android_id"],
-                capture_output=True, text=True, timeout=10,
-            )
-            return r.stdout.strip()
-        except Exception:
-            return ""
+        return self._adb(["shell", "settings", "get", "secure", "android_id"], serial=serial).strip()
 
     def _has_game_connection(self, serial: str) -> bool:
         """True if this device has a live TCP connection on the game port."""
-        try:
-            r = subprocess.run(
-                [self.adb_path, "-s", serial, "shell", "ss", "-tn"],
-                capture_output=True, text=True, timeout=10,
-            )
-        except Exception:
-            return False
         needle = f":{config.GAME_PORT}"
-        return any(needle in l and ("ESTAB" in l or "SYN-SENT" in l) for l in r.stdout.splitlines())
+        return any(
+            needle in l and ("ESTAB" in l or "SYN-SENT" in l)
+            for l in self._adb(["shell", "ss", "-tn"], serial=serial).splitlines()
+        )
 
     def _resolve_serial(self) -> str | None:
         """Pick a target device serial when multiple are attached to adb.
@@ -231,19 +222,21 @@ class ADBCapture:
         """[{serial, model, game_connected}, ...] for the Settings device picker,
         one row per real emulator instance (adb aliases collapsed by android_id)."""
         cap = cls(adb_path=adb_path)
+        attached = cap._list_attached()
+
+        # One device (possibly one instance under one serial) — no dedup or
+        # game-connection probe needed; the picker has nothing to disambiguate.
+        if len(attached) <= 1:
+            return [{**d, "game_connected": False} for d in attached]
+
         by_instance: dict[str, dict] = {}
-        for d in cap._list_attached():
+        for d in attached:
             serial = d["serial"]
             key = cap._android_id(serial) or serial
             existing = by_instance.get(key)
-            # Prefer a stable "127.0.0.1:<port>" serial as the representative.
-            prefer = serial.startswith("127.0.0.1:")
+            prefer = serial.startswith("127.0.0.1:")   # a stable representative alias
             if existing is None or (prefer and not existing["serial"].startswith("127.0.0.1:")):
-                by_instance[key] = {
-                    "serial": serial,
-                    "model": d["model"],
-                    "game_connected": cap._has_game_connection(serial),
-                }
+                by_instance[key] = {**d, "game_connected": cap._has_game_connection(serial)}
         devices = list(by_instance.values())
         devices.sort(key=lambda d: (not d["game_connected"], d["serial"]))
         return devices

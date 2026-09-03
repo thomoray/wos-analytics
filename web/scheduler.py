@@ -8,14 +8,14 @@ Import direction: web.routes -> web.scheduler -> capture.session -> web.pipeline
 Nothing here imports web.routes, so there is no cycle.
 """
 import atexit
-import json
 import logging
 import os
 import pathlib
 import time
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass
 
 import config
+from storage.io import dataclass_from_dict, read_json, write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -37,22 +37,12 @@ class ScheduleConfig:
 
 
 def load_config() -> ScheduleConfig:
-    if not SCHEDULE_FILE.exists():
-        return ScheduleConfig()
-    try:
-        data = json.loads(SCHEDULE_FILE.read_text())
-        known = {f.name for f in fields(ScheduleConfig)}
-        return ScheduleConfig(**{k: v for k, v in data.items() if k in known})
-    except Exception as exc:
-        logger.warning("Failed to read schedule.json: %s", exc)
-        return ScheduleConfig()
+    data = read_json(SCHEDULE_FILE, None)
+    return dataclass_from_dict(ScheduleConfig, data) if data else ScheduleConfig()
 
 
 def save_config(cfg: ScheduleConfig) -> None:
-    SCHEDULE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = SCHEDULE_FILE.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(asdict(cfg), indent=2))
-    os.replace(tmp, SCHEDULE_FILE)
+    write_json_atomic(SCHEDULE_FILE, asdict(cfg))
 
 
 def _interval_kwargs(cfg: ScheduleConfig) -> dict:
@@ -75,10 +65,10 @@ def init_scheduler(app) -> None:
     if _scheduler is not None:
         return
 
-    # Under a future debug=True, Werkzeug's reloader forks a child; only the
-    # child (WERKZEUG_RUN_MAIN=true) should run the scheduler. run.py currently
-    # uses debug=False so this is a no-op guard.
-    if app.debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+    # Under Werkzeug's reloader (debug=True) the parent watcher process sets
+    # WERKZEUG_RUN_MAIN=false; only the child that actually serves should run
+    # the scheduler. Harmless with reloader off (var unset).
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "false":
         return
 
     from apscheduler.schedulers.background import BackgroundScheduler

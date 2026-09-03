@@ -23,9 +23,8 @@
 <div class="card">
   <div class="flex" style="justify-content:space-between; margin-bottom:.75rem; gap:1rem; flex-wrap:wrap;">
     <div class="flex gap-1" style="gap:.5rem; flex-wrap:wrap;">
-      <input type="text" id="filter" placeholder="Filter by name or ID..." style="max-width:240px;"
-             oninput="applyFilter()">
-      <select id="status-filter" style="width:auto;" onchange="applyFilter()">
+      <input type="text" id="filter" placeholder="Filter by name or ID..." style="max-width:240px;">
+      <select id="status-filter" style="width:auto;">
         <option value="">All statuses</option>
         <option value="active">Active</option>
         <option value="upcoming">Upcoming</option>
@@ -77,51 +76,8 @@
 {% endblock %}
 
 {% block scripts %}
-<style>
-  #events-table th .sort-ind { font-size:.7rem; color:var(--text-muted); }
-  #events-table th:hover { color:var(--text); }
-</style>
 <script>
-const table = document.getElementById('events-table');
-let sortState = { key: 'start', dir: 1 };  // matches the server's default order
-
-function applyFilter() {
-  const q = document.getElementById('filter').value.trim().toLowerCase();
-  const status = document.getElementById('status-filter').value;
-  const rows = table.querySelectorAll('tbody tr');
-  let visible = 0;
-  rows.forEach(row => {
-    const match = (!q || row.dataset.search.includes(q))
-               && (!status || row.dataset.status === status);
-    row.style.display = match ? '' : 'none';
-    if (match) visible++;
-  });
-  document.getElementById('count-label').textContent = visible + ' of ' + rows.length + ' phases';
-}
-
-function sortBy(key, type) {
-  sortState.dir = (sortState.key === key) ? -sortState.dir : 1;
-  sortState.key = key;
-
-  const tbody = table.querySelector('tbody');
-  const rows = Array.from(tbody.querySelectorAll('tr'));
-  rows.sort((a, b) => {
-    let av = a.dataset[key], bv = b.dataset[key];
-    if (type === 'num') { av = Number(av); bv = Number(bv); }
-    if (av < bv) return -sortState.dir;
-    if (av > bv) return sortState.dir;
-    return 0;
-  });
-  rows.forEach(r => tbody.appendChild(r));
-
-  table.querySelectorAll('th .sort-ind').forEach(s => s.textContent = '');
-  const th = table.querySelector(`th[data-sort="${key}"] .sort-ind`);
-  if (th) th.textContent = sortState.dir === 1 ? '▲' : '▼';
-}
-
-table.querySelectorAll('th[data-sort]').forEach(th => {
-  th.addEventListener('click', () => sortBy(th.dataset.sort, th.dataset.type));
-});
+const eventsTable = initSortableTable('events-table', { defaultKey: 'start', unit: 'phases', status: true });
 
 function saveName(input) {
   const id = input.dataset.id;
@@ -137,18 +93,14 @@ function saveName(input) {
     if (d.error) return;
     // Keep every phase row for this activity in sync.
     const name = input.value.trim();
-    table.querySelectorAll(`tr[data-id="${id}"]`).forEach(row => {
+    document.querySelectorAll(`#events-table tr[data-id="${id}"]`).forEach(row => {
       const field = row.querySelector('input[type="text"]');
       if (field !== input) field.value = name;
       row.dataset.name = name.toLowerCase() || ('activity ' + id);
       row.dataset.search = name.toLowerCase() + ' ' + id;
     });
+    eventsTable.refilter();
   });
 }
-
-// Show the initial sort indicator (server already sorted by start ascending).
-const startInd = table.querySelector('th[data-sort="start"] .sort-ind');
-if (startInd) startInd.textContent = '▲';
-applyFilter();
 </script>
 {% endblock %}

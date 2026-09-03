@@ -30,13 +30,13 @@ cycle (persistent events like Journey Treasures = 2435002 are unaffected).
 The `data/event_schedule.json` latest-snapshot model means stale instance ids
 just sit unused in activity_names.json — harmless either way.
 """
-import json
 import logging
 import pathlib
 
 import config
 from protocol.frame_decoder import RawFrame
 from protocol.sproto_decoder import fields, records, number
+from storage.io import read_json, write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -107,24 +107,15 @@ def activity_status(now: float, start: int | None, end: int | None) -> str:
 
 def load_names() -> dict[int, str]:
     names = dict(_BUILTIN_NAMES)
-    if ACTIVITY_NAMES_FILE.exists():
-        try:
-            names.update({int(k): str(v) for k, v in json.loads(ACTIVITY_NAMES_FILE.read_text()).items()})
-        except Exception as exc:
-            logger.warning("Failed to read activity_names.json: %s", exc)
+    raw = read_json(ACTIVITY_NAMES_FILE, {})
+    names.update({int(k): str(v) for k, v in raw.items()})
     return names
 
 
 def set_name(activity_id: int, name: str) -> None:
-    data: dict[str, str] = {}
-    if ACTIVITY_NAMES_FILE.exists():
-        try:
-            data = json.loads(ACTIVITY_NAMES_FILE.read_text())
-        except Exception:
-            data = {}
+    data = read_json(ACTIVITY_NAMES_FILE, {})
     if name:
         data[str(activity_id)] = name
     else:
         data.pop(str(activity_id), None)
-    ACTIVITY_NAMES_FILE.parent.mkdir(parents=True, exist_ok=True)
-    ACTIVITY_NAMES_FILE.write_text(json.dumps(data, indent=2, sort_keys=True))
+    write_json_atomic(ACTIVITY_NAMES_FILE, dict(sorted(data.items(), key=lambda kv: int(kv[0]))))

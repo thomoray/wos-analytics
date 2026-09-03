@@ -1,10 +1,8 @@
 """Flask application factory."""
 import logging
-import pathlib
 from datetime import datetime, timezone
 
 import config
-from protocol.registry import registry
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,8 +40,7 @@ def create_app() -> "Flask":
         day's 24:00 — the convention the in-game Events calendar uses."""
         dt = datetime.fromtimestamp(ts, timezone.utc)
         if (dt.hour, dt.minute, dt.second) == (0, 0, 0):
-            prev = datetime.fromtimestamp(ts - 86400, timezone.utc)
-            return prev.strftime("%Y-%m-%d") + " 24:00 UTC"
-        return dt.strftime("%Y-%m-%d %H:%M UTC")
+            return datetime.fromtimestamp(ts - 86400, timezone.utc).strftime("%Y-%m-%d") + " 24:00 UTC"
+        return _timestamp_to_utc(ts)
 
     return app

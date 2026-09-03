@@ -11,6 +11,7 @@ from flask import Blueprint, jsonify, render_template, request, redirect, url_fo
 import config
 from capture.adb_capture import ADBCapture
 from capture import session as capture_session
+from storage import directories
 from storage import settings as app_settings
 from calculator.metrics import MetricsCalculator
 from calculator.event_data import EVENT_CALCULATORS
@@ -27,20 +28,18 @@ store = SnapshotStore()
 calculator = MetricsCalculator()
 
 # ------------------------------------------------------------------
-# In-memory capture state (single-user local tool)
+# In-memory capture state (single-user local tool). This dict is display-only —
+# capture_session._busy is the real "one capture at a time" gate.
 # ------------------------------------------------------------------
 _lock = threading.Lock()
 _capture_state: dict = {
     "status": "idle",           # idle | capturing | processing | complete | error
     "session_id": None,
-    "source": None,
-    "started_at": None,
     "message": "",
     "result": None,
     "pcap_path": None,
 }
 _capture: ADBCapture | None = None
-_capture_thread: threading.Thread | None = None
 
 
 def _load_events() -> list[dict]:
@@ -87,8 +86,6 @@ def api_events():
 
 @bp.route("/capture/start", methods=["POST"])
 def capture_start():
-    global _capture, _capture_thread
-
     # One capture at a time across the web UI, the scheduler, and the CLI.
     if not capture_session.try_acquire():
         return jsonify({"error": "A capture is already running"}), 409
@@ -100,8 +97,6 @@ def capture_start():
         _capture_state.update({
             "status": "capturing",
             "session_id": session_id,
-            "source": "manual",
-            "started_at": time.time(),
             "message": "Starting ADB capture...",
             "result": None,
             "pcap_path": str(pcap_path),
@@ -125,16 +120,12 @@ def capture_start():
                 _capture_state["message"] = f"Capture failed to start: {exc}"
             capture_session.release()
 
-    _capture_thread = threading.Thread(target=_do_capture, daemon=True)
-    _capture_thread.start()
-
+    threading.Thread(target=_do_capture, daemon=True).start()
     return jsonify({"session_id": session_id, "status": "capturing"})
 
 
 @bp.route("/capture/stop", methods=["POST"])
 def capture_stop():
-    global _capture
-
     with _lock:
         if _capture_state["status"] != "capturing":
             return jsonify({"error": "No capture running"}), 400
@@ -337,11 +328,11 @@ def events():
 @bp.route("/calendar")
 def calendar_update():
     """The observed-schedule snapshot for the Calendar app — copy into that
-    project's Claude to reconcile data/events.json."""
-    from calsync.observe import UPDATE_MD, build_update_from_store
+    project's Claude to reconcile data/events.json. Served from the markdown the
+    pipeline writes on every capture; rebuilt only if it's stale."""
+    from calsync.observe import UPDATE_MD, current_markdown
 
-    md = build_update_from_store(store)
-    return render_template("calendar_update.html", markdown=md, path=str(UPDATE_MD))
+    return render_template("calendar_update.html", markdown=current_markdown(store), path=str(UPDATE_MD))
 
 
 @bp.route("/events/name", methods=["POST"])
@@ -364,7 +355,7 @@ def events_name():
 
 @bp.route("/states")
 def states():
-    rows = store.load_states()
+    rows = directories.load_states()
     rows.sort(key=lambda r: r.get("state", 0))
     return render_template("states.html", rows=rows)
 
@@ -383,7 +374,7 @@ POWER_SLOTS = {
 
 @bp.route("/chiefs")
 def chiefs():
-    rows = store.load_chiefs()
+    rows = directories.load_chiefs()
     rows.sort(key=lambda r: -(r.get("power") or 0))
     return render_template("chiefs.html", rows=rows, power_slots=POWER_SLOTS)
 
@@ -424,6 +415,21 @@ def _calc_stages(calc: dict) -> list[dict]:
     return calc.get("stages", [])
 
 
+def _latest_categories(protocol_ids) -> dict:
+    """{protocol_id: LatestCategory} for the given ids, reading each underlying
+    per-wire-protocol file only once (KOI's 8 stage ids share one file)."""
+    by_wire: dict[int, set] = {}
+    for pid in protocol_ids:
+        by_wire.setdefault(registry.wire_protocol_id(pid), set()).add(pid)
+    out = {}
+    for wire_id, pids in by_wire.items():
+        latest = store.load_latest(wire_id)
+        if latest:
+            out.update({pid: latest.categories[str(pid)]
+                        for pid in pids if str(pid) in latest.categories})
+    return out
+
+
 @bp.route("/calculator/<event_id>")
 def calculator_view(event_id):
     calc = next((c for c in EVENT_CALCULATORS if c["event_id"] == event_id), None)
@@ -433,10 +439,7 @@ def calculator_view(event_id):
 
     capture_pids = [s["capture_protocol_id"] for s in _calc_stages(calc) if s.get("capture_protocol_id")]
     has_capture_support = bool(capture_pids)
-    latest_cats = [
-        store.load_latest_category(registry.wire_protocol_id(pid), pid) for pid in capture_pids
-    ]
-    latest_cats = [c for c in latest_cats if c]
+    latest_cats = list(_latest_categories(capture_pids).values())
     capture_available = bool(latest_cats)
     latest_capture_at = max((c.captured_at for c in latest_cats), default=None)
 
@@ -473,13 +476,12 @@ def calculator_current_score(event_id):
     if rid is None:
         return jsonify({"error": f'"{player_name}" not found in the player cache yet.'}), 404
 
+    stages = _calc_stages(calc)
+    cats = _latest_categories(s["capture_protocol_id"] for s in stages if s.get("capture_protocol_id"))
     scores = {}
     as_of = None
-    for stage in _calc_stages(calc):
-        pid = stage.get("capture_protocol_id")
-        if not pid:
-            continue
-        cat = store.load_latest_category(registry.wire_protocol_id(pid), pid)
+    for stage in stages:
+        cat = cats.get(stage.get("capture_protocol_id"))
         if cat is None:
             continue
         rec = next((r for r in cat.records if r["player_id"] == rid), None)
@@ -687,11 +689,11 @@ def settings():
         saved = True
 
     current = app_settings.all_settings()
-    adb_ok = ADBCapture(adb_path=current.get("adb_path")).check_adb_connection()
     try:
         adb_devices = ADBCapture.list_devices(adb_path=current.get("adb_path"))
     except Exception:
         adb_devices = []
     return render_template(
-        "settings.html", settings=current, adb_ok=adb_ok, adb_devices=adb_devices, saved=saved
+        "settings.html", settings=current, adb_ok=bool(adb_devices),
+        adb_devices=adb_devices, saved=saved,
     )

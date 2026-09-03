@@ -3,10 +3,12 @@ Processing pipeline: pcap → frames → decode → store.
 Called after a capture session ends (manual, scheduled, or CLI).
 """
 import logging
+import pathlib
 import time
 from collections import defaultdict
 
 import config
+from calsync.observe import write_update
 from pcap.reader import PcapReader
 from protocol.frame_decoder import decode_all_streams
 from protocol.discovery import DiscoveryLogger
@@ -14,6 +16,7 @@ from protocol.registry import registry
 from protocol.known.event_schedule import decode_event_schedule
 from protocol.known.state_info import decode_states
 from protocol.known.chief_profile import decode_chiefs
+from storage import directories
 from storage.snapshot import LatestCategory, SessionMeta, SnapshotStore, record_to_dict
 from storage.player_cache import PlayerCache
 from storage.alliance_cache import AllianceCache
@@ -23,6 +26,36 @@ logger = logging.getLogger(__name__)
 store = SnapshotStore()
 cache = PlayerCache()
 alliance_cache = AllianceCache()
+
+
+def _handle_event_schedule(frames, session_id) -> int:
+    activities = decode_event_schedule(frames)
+    if activities:
+        write_update(store.save_event_schedule(session_id, activities))
+    return len(activities)
+
+
+def _handle_states(frames, session_id) -> int:
+    states = decode_states(frames)
+    if states:
+        directories.merge_states(states)
+    return len(states)
+
+
+def _handle_chiefs(frames, session_id) -> int:
+    chiefs = decode_chiefs(frames)
+    if chiefs:
+        directories.merge_chiefs(chiefs)
+    return len(chiefs)
+
+
+# Non-ranking protocols: decode → accumulate into their own file. Each returns a
+# count that lands in the process_capture() summary under its key.
+NON_RANKING_HANDLERS = [
+    ("event_activities", _handle_event_schedule),
+    ("states_seen", _handle_states),
+    ("chiefs_seen", _handle_chiefs),
+]
 
 
 def process_capture(session_id: str, pcap_path, *, source: str = "manual") -> dict:
@@ -36,9 +69,7 @@ def process_capture(session_id: str, pcap_path, *, source: str = "manual") -> di
       * data/latest/{wire_protocol_id}.json  — merged current state (touched
         categories only)
     """
-    import pathlib
     pcap_path = pathlib.Path(pcap_path)
-
     logger.info("Processing capture: %s (source=%s)", session_id, source)
 
     # 1. Parse PCAP and reassemble TCP streams
@@ -97,7 +128,7 @@ def process_capture(session_id: str, pcap_path, *, source: str = "manual") -> di
             records=records,
         )
 
-        wire_id = proto_cfg.wire_protocol_id or proto_cfg.protocol_id
+        wire_id = registry.wire_protocol_id(proto_cfg.protocol_id)
         latest_by_wire[wire_id].append(LatestCategory(
             protocol_id=proto_cfg.protocol_id,
             protocol_name=proto_cfg.name,
@@ -112,23 +143,9 @@ def process_capture(session_id: str, pcap_path, *, source: str = "manual") -> di
     for wire_id, cats in latest_by_wire.items():
         store.merge_latest(wire_id, cats)
 
-    # 5b. Event schedule (protocol 9901) — not a ranking dataset, latest-only.
-    activities = decode_event_schedule(frames)
-    if activities:
-        store.save_event_schedule(session_id, activities)
-        # Observed-schedule snapshot for the Calendar app's AI to reconcile.
-        from calsync.observe import write_update
-        write_update(store.load_event_schedule())
-
-    # 5c. State info (protocol 10920) — merged into states.json, accumulates.
-    states = decode_states(frames)
-    if states:
-        store.merge_states(states)
-
-    # 5d. Chief profiles (protocol 1010) — merged into chiefs.json, accumulates.
-    chiefs = decode_chiefs(frames)
-    if chiefs:
-        store.merge_chiefs(chiefs)
+    # 5b. Non-ranking protocols (event schedule, states, chiefs) — each decodes
+    #     and accumulates into its own file.
+    non_ranking = {key: fn(frames, session_id) for key, fn in NON_RANKING_HANDLERS}
 
     # 6. Save session metadata
     meta = SessionMeta(
@@ -147,7 +164,5 @@ def process_capture(session_id: str, pcap_path, *, source: str = "manual") -> di
         "record_counts": record_counts,
         "unknown_protocols": report.unknown_protocols,
         "latest_updated": sorted(latest_by_wire),
-        "event_activities": len(activities),
-        "states_seen": len(states),
-        "chiefs_seen": len(chiefs),
+        **non_ranking,
     }

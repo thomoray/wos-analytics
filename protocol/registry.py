@@ -1,10 +1,9 @@
 """Protocol registry — maps protocol IDs to decoders and metadata."""
-import dataclasses
 import importlib
 import json
 import logging
 import pathlib
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import config
 from config import ProtocolConfig
@@ -28,7 +27,7 @@ class ProtocolRegistry:
         """Load built-in protocols from config (copied so registry edits don't
         mutate the config.KNOWN_PROTOCOLS list)."""
         for p in protocols:
-            self._configs[p.protocol_id] = dataclasses.replace(p)
+            self._configs[p.protocol_id] = replace(p)
 
     def register(self, cfg: ProtocolConfig) -> None:
         """Register a new protocol (or update an existing one)."""
@@ -78,13 +77,6 @@ class ProtocolRegistry:
         """
         cfg = self._configs.get(protocol_id)
         return (cfg.wire_protocol_id or cfg.protocol_id) if cfg else protocol_id
-
-    def categories_for_wire(self, wire_id: int) -> list[ProtocolConfig]:
-        """All registry entries that share a wire protocol id, sorted by id."""
-        return sorted(
-            (c for c in self._configs.values() if (c.wire_protocol_id or c.protocol_id) == wire_id),
-            key=lambda c: c.protocol_id,
-        )
 
     # ------------------------------------------------------------------
     # Persistence

@@ -16,6 +16,40 @@ class PlayerRecord:
     extra: dict = field(default_factory=dict)  # optional decoder-specific metadata (e.g. leader_name, capacity)
 
 
+def decode_by_id(frames: list[RawFrame], protocol_id: int, decode_one, *, pushes: bool = False) -> list[dict]:
+    """Collect per-id dict records from a capture's matched frames.
+
+    `decode_one(frame)` returns `(id, record_dict)` or `None`. Within one
+    capture, a later frame's non-None fields overwrite an earlier record for the
+    same id when at least as recent (by `record["seen_at"]`) — so a sparse
+    "viewed X" frame never blanks out a fuller one seen moments earlier.
+    Used by the dict-emitting decoders (state_info, chief_profile).
+    """
+    out: dict = {}
+    for frame in frames:
+        if frame.protocol_type != protocol_id:
+            continue
+        if not (frame.is_response or (pushes and frame.is_push)):
+            continue
+        try:
+            got = decode_one(frame)
+        except Exception as exc:
+            logger.debug("decode_by_id(%d): %s", protocol_id, exc)
+            continue
+        if not got:
+            continue
+        key, rec = got
+        cur = out.get(key, {})
+        newer = rec.get("seen_at", 0) >= cur.get("seen_at", 0)
+        for fld, val in rec.items():
+            if val is None:
+                continue
+            if newer or fld not in cur:
+                cur[fld] = val
+        out[key] = cur
+    return list(out.values())
+
+
 class BaseDecoder:
     PROTOCOL_ID: int = 0
 

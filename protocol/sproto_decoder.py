@@ -91,9 +91,22 @@ def records(raw: bytes):
         offset += 4 + size
 
 
-def number(value) -> int:
-    """Convert an int-or-bytes sproto field value to a Python int (LE)."""
-    return value if isinstance(value, int) else int.from_bytes(value, "little")
+_MISSING = object()
+
+
+def number(value, default=_MISSING):
+    """Convert an int-or-bytes sproto field value to a Python int (LE).
+
+    With `default=`, a missing / empty / non-numeric value returns the default
+    instead of raising.
+    """
+    if isinstance(value, int):
+        return value
+    if isinstance(value, (bytes, bytearray)) and value:
+        return int.from_bytes(value, "little")
+    if default is _MISSING:
+        return int.from_bytes(value, "little")   # preserve original raise-on-bad
+    return default
 
 
 def text(value) -> str:

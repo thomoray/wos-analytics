@@ -22,8 +22,14 @@ ROTATION_FILE = pathlib.Path(config.DATA_DIR) / "rotation.json"
 _DEFAULT_EPOCH = "2026-08-24"   # a known rot1 Monday
 _CYCLE_DAYS = 28
 
+_cached: tuple[datetime.date, int] | None = None
+
 
 def _load() -> tuple[datetime.date, int]:
+    """(rot1 epoch, cycle_days) — read from rotation.json once, then cached."""
+    global _cached
+    if _cached is not None:
+        return _cached
     epoch, cycle = _DEFAULT_EPOCH, _CYCLE_DAYS
     if ROTATION_FILE.exists():
         try:
@@ -32,14 +38,15 @@ def _load() -> tuple[datetime.date, int]:
             cycle = int(d.get("cycle_days", cycle))
         except Exception as exc:
             logger.warning("Bad rotation.json, using defaults: %s", exc)
-    return datetime.date.fromisoformat(epoch), cycle
+    _cached = (datetime.date.fromisoformat(epoch), cycle)
+    return _cached
 
 
 def save_anchor(rot1_epoch: datetime.date, cycle_days: int = _CYCLE_DAYS) -> None:
-    ROTATION_FILE.parent.mkdir(parents=True, exist_ok=True)
-    ROTATION_FILE.write_text(json.dumps(
-        {"rot1_epoch": rot1_epoch.isoformat(), "cycle_days": cycle_days}, indent=2
-    ))
+    global _cached
+    from storage.io import write_json_atomic
+    write_json_atomic(ROTATION_FILE, {"rot1_epoch": rot1_epoch.isoformat(), "cycle_days": cycle_days})
+    _cached = (rot1_epoch, cycle_days)
     logger.info("Rotation anchor set: rot1 grid from %s (%d-day cycle)", rot1_epoch, cycle_days)
 
 

@@ -1,9 +1,9 @@
 """Persistent user settings stored in data/settings.json."""
-import json
 import logging
 import pathlib
 
 import config
+from storage.io import read_json, write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -21,20 +21,13 @@ _settings: dict = {}
 def load() -> None:
     """Load settings from disk. Falls back to defaults if file missing."""
     global _settings
-    _settings = dict(_DEFAULTS)
-    if SETTINGS_FILE.exists():
-        try:
-            _settings.update(json.loads(SETTINGS_FILE.read_text()))
-            logger.info("Loaded settings from %s", SETTINGS_FILE)
-        except Exception as exc:
-            logger.warning("Failed to load settings: %s", exc)
+    _settings = {**_DEFAULTS, **read_json(SETTINGS_FILE, {})}
 
 
 def save(updates: dict) -> None:
     """Merge updates into current settings and persist."""
     _settings.update(updates)
-    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    SETTINGS_FILE.write_text(json.dumps(_settings, indent=2))
+    write_json_atomic(SETTINGS_FILE, _settings)
     logger.info("Saved settings: %s", updates)
 
 
