@@ -10,12 +10,20 @@ class ProtocolConfig:
     decoder_class: str | None  # e.g. "protocol.known.power_ranking.PowerRankingDecoder"
     event: str | None = None  # Game event or screen this protocol belongs to, e.g. "King of Icefield"
     entity_label: str = "Player"  # What player_id identifies for this protocol — "Player" or "Alliance"
+    # Set only on synthetic fan-out entries whose protocol_id is not the real
+    # wire id (KOI stages → 12803, leaderboard categories → 3202, contribution
+    # periods → 5402). All these share one "latest" file per wire id.
+    wire_protocol_id: int | None = None
 
 
 # ADB / capture settings
 ADB_PATH: str = os.environ.get("WOS_ADB_PATH", "adb")
 GAME_PORT: int = 30101
 REMOTE_PCAP_PATH: str = "/data/local/tmp/wos_capture.pcap"
+
+# Default capture window (seconds) for fixed-duration runs — the scheduler and
+# the `python -m capture` CLI. The interactive web capture is Start/Stop instead.
+CAPTURE_DURATION_SECONDS: int = int(os.environ.get("WOS_CAPTURE_SECONDS", "120"))
 
 # Storage
 DATA_DIR: str = os.path.join(os.path.dirname(__file__), "data")
@@ -36,6 +44,45 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         name="Member Profiles",
         value_field=None,  # metadata only — used to resolve names for ranking records
         decoder_class="protocol.known.profiles.ProfileDecoder",
+    ),
+    ProtocolConfig(
+        protocol_id=1010,
+        name="Chief Profile",
+        value_field=None,  # decoded via protocol.known.chief_profile, merged into chiefs.json
+        decoder_class=None,
+        event="Profile",
+    ),
+    ProtocolConfig(
+        protocol_id=1011,
+        name="Chief Power Update",
+        value_field=None,  # "my power changed" push — power + breakdown, no identity
+        decoder_class=None,
+        event="Profile",
+    ),
+    ProtocolConfig(
+        protocol_id=9901,
+        name="Event Schedule",
+        value_field=None,  # not a ranking dataset — handled separately by the pipeline
+        decoder_class=None,  # decoded via protocol.known.event_schedule, not the ranking loop
+        event="Events",
+    ),
+    ProtocolConfig(
+        protocol_id=10920,
+        name="State Info",
+        value_field=None,  # decoded via protocol.known.state_info, merged into states.json
+        decoder_class=None,
+        event="World Map",
+    ),
+    ProtocolConfig(
+        # First RPC on connect. Request carries a session/auth token, account
+        # id, client version, device model, public IP, country, and device-id
+        # hashes; response carries the result code + state id. Not decoded —
+        # registered only so discovery labels it. Treat captures containing it
+        # (i.e. app startup) as sensitive: the raw pcap holds a live token.
+        protocol_id=1,
+        name="Login Handshake",
+        value_field=None,
+        decoder_class=None,
     ),
     ProtocolConfig(
         protocol_id=5138,
@@ -74,6 +121,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="contribution",
         decoder_class="protocol.known.contribution_ranking.DailyContributionRankingDecoder",
         event="Alliance Ranking",
+        wire_protocol_id=5402,
     ),
     ProtocolConfig(
         protocol_id=540202,
@@ -81,6 +129,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="contribution",
         decoder_class="protocol.known.contribution_ranking.WeeklyContributionRankingDecoder",
         event="Alliance Ranking",
+        wire_protocol_id=5402,
     ),
     ProtocolConfig(
         protocol_id=20479,
@@ -104,6 +153,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiTotalRankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280301,
@@ -111,6 +161,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage1RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280302,
@@ -118,6 +169,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage2RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280303,
@@ -125,6 +177,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage3RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280304,
@@ -132,6 +185,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage4RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280305,
@@ -139,6 +193,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage5RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280306,
@@ -146,6 +201,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage6RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=1280307,
@@ -153,6 +209,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="score",
         decoder_class="protocol.known.koi_stage_ranking.KoiStage7RankingDecoder",
         event="King of Icefield",
+        wire_protocol_id=12803,
     ),
     ProtocolConfig(
         protocol_id=12804,
@@ -174,6 +231,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         decoder_class="protocol.known.category_ranking.AlliancePowerRankingDecoder",
         event="Leaderboard",
         entity_label="Alliance",  # player_id here is an alliance rid (e.g. 1755000046), not a player rid
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320202,
@@ -182,6 +240,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         decoder_class="protocol.known.category_ranking.AllianceKillsRankingDecoder",
         event="Leaderboard",
         entity_label="Alliance",  # player_id here is an alliance rid, not a player rid
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320203,
@@ -189,6 +248,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="power",
         decoder_class="protocol.known.category_ranking.PersonalPowerRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320204,
@@ -196,6 +256,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="kills",
         decoder_class="protocol.known.category_ranking.KillCountRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320206,
@@ -203,6 +264,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="stage",
         decoder_class="protocol.known.category_ranking.ExplorationStageRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320207,
@@ -210,6 +272,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="power",
         decoder_class="protocol.known.category_ranking.HeroPowerRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320208,
@@ -217,6 +280,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="power",
         decoder_class="protocol.known.category_ranking.HeroTotalPowerRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320216,
@@ -224,6 +288,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="power",
         decoder_class="protocol.known.category_ranking.TotalPetPowerRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320218,
@@ -231,6 +296,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="prosperity",
         decoder_class="protocol.known.category_ranking.IslandProsperityRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320220,
@@ -238,6 +304,7 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="stages",
         decoder_class="protocol.known.category_ranking.LabyrinthStagesRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
     ProtocolConfig(
         protocol_id=320229,
@@ -245,5 +312,16 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field="power",
         decoder_class="protocol.known.category_ranking.TotalExpertPowerRankingDecoder",
         event="Leaderboard",
+        wire_protocol_id=3202,
     ),
 ]
+
+
+def bootstrap() -> None:
+    """Shared one-time app init — run by both create_app() and the CLI so they
+    don't drift: load persisted settings, then user-registered protocols."""
+    from storage import settings as app_settings
+    from protocol.registry import registry
+
+    app_settings.load()
+    registry.load_from_file(PROTOCOLS_FILE)

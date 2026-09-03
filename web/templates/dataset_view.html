@@ -5,8 +5,7 @@
 <h1>{{ dataset.protocol_name }}</h1>
 <div class="card flex gap-1" style="padding:.75rem 1.25rem; flex-wrap:wrap;">
   {% if meta %}
-  <span class="badge badge-blue">{{ meta.event_name }}</span>
-  {% if meta.phase %}<span class="badge badge-orange">{{ meta.phase }}</span>{% endif %}
+  <span class="badge badge-blue">{{ meta.source }}</span>
   {% endif %}
   <span class="mono text-muted" style="font-size:.75rem;">{{ session_id }}</span>
   <span class="text-muted" style="font-size:.8rem;">protocol {{ protocol_id }}</span>

@@ -48,6 +48,31 @@
       </div>
     </div>
 
+    <div class="form-row mt-2" style="max-width:600px;">
+      <div>
+        <label for="adb-serial">Device</label>
+        <select id="adb-serial" name="adb_serial">
+          <option value="">Auto-detect (device with a live game connection)</option>
+          {% for d in adb_devices %}
+          <option value="{{ d.serial }}" {% if d.serial == settings.adb_serial %}selected{% endif %}>
+            {{ d.serial }}{% if d.model %} — {{ d.model }}{% endif %}{% if d.game_connected %} · game connected{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        <div class="mt-1" style="font-size:.8rem; color:var(--text-muted);">
+          {% if adb_devices %}
+            {{ adb_devices | length }} device(s) attached.
+            {% if settings.adb_serial and settings.adb_serial not in (adb_devices | map(attribute='serial') | list) %}
+              <span style="color:var(--red);">Saved device "{{ settings.adb_serial }}" is not attached right now — auto-detect will be used.</span>
+            {% endif %}
+          {% else %}
+            No devices attached. Start your emulator, then reload.
+          {% endif %}
+          Leave on Auto-detect unless you run more than one emulator.
+        </div>
+      </div>
+    </div>
+
     <div class="mt-2" style="display:flex; gap:.75rem; align-items:center;">
       <button type="submit" class="btn btn-primary">Save</button>
       <button type="button" class="btn btn-secondary" onclick="testAdb()">Test Connection</button>

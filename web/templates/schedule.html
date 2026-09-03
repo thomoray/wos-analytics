@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Schedule — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Scheduled Capture</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Runs a fixed-duration capture and processes it on an interval. The emulator must be
+  running with the game open on the screens you want captured — a scheduled run only
+  records whatever traffic is flowing at the time.
+</p>
+
+<div class="card">
+  <form method="post" action="/schedule">
+    <div class="form-row">
+      <label class="flex gap-1" style="font-size:.9rem;">
+        <input type="checkbox" name="enabled" style="width:auto;" {{ 'checked' if schedule.enabled }}>
+        Enable scheduled capture
+      </label>
+    </div>
+
+    <div class="form-row cols-3">
+      <div>
+        <label for="interval_value">Every</label>
+        <input type="number" id="interval_value" name="interval_value" min="1" value="{{ schedule.interval_value }}">
+      </div>
+      <div>
+        <label for="interval_unit">Unit</label>
+        <select id="interval_unit" name="interval_unit">
+          {% for u in ['minutes', 'hours', 'days'] %}
+          <option value="{{ u }}" {{ 'selected' if schedule.interval_unit == u }}>{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="duration_seconds">Capture window (seconds)</label>
+        <input type="number" id="duration_seconds" name="duration_seconds" min="10" max="1800" value="{{ schedule.duration_seconds }}">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-1">Save schedule</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Status</h2>
+  <table>
+    <tbody>
+      <tr><td class="text-muted">State</td><td>{{ 'enabled' if schedule.enabled else 'disabled' }}</td></tr>
+      <tr><td class="text-muted">Next run</td><td>{{ next_run | int | timestamp_to_str if next_run else '—' }}</td></tr>
+      <tr><td class="text-muted">Last run</td><td>{{ schedule.last_run | int | timestamp_to_str if schedule.last_run else '—' }}</td></tr>
+      <tr><td class="text-muted">Last result</td><td>{{ schedule.last_result or '—' }}</td></tr>
+      <tr><td class="text-muted">Capture in progress</td><td>{{ 'yes' if busy else 'no' }}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="mt-2 flex gap-1">
+    <button class="btn btn-secondary" id="btn-run-now" onclick="runNow()">Run now</button>
+    <span id="run-now-msg" style="font-size:.85rem;"></span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let pollInterval = null;
+
+function runNow() {
+  const msg = document.getElementById('run-now-msg');
+  document.getElementById('btn-run-now').disabled = true;
+  msg.textContent = 'Starting...';
+  fetch('/schedule/run-now', { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        msg.textContent = data.error;
+        document.getElementById('btn-run-now').disabled = false;
+        return;
+      }
+      pollInterval = setInterval(pollStatus, 2000);
+      pollStatus();
+    });
+}
+
+let sawBusy = false;
+
+function pollStatus() {
+  fetch('/capture/status')
+    .then(r => r.json())
+    .then(data => {
+      const msg = document.getElementById('run-now-msg');
+      if (data.busy) {
+        sawBusy = true;
+        msg.textContent = 'Capture running…';
+        return;
+      }
+      // Not busy — either it finished, or it hasn't started yet.
+      if (sawBusy) {
+        clearInterval(pollInterval);
+        document.getElementById('btn-run-now').disabled = false;
+        msg.textContent = 'Done.';
+        setTimeout(() => location.reload(), 1200);
+      }
+    });
+}
+</script>
+{% endblock %}

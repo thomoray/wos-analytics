@@ -43,17 +43,64 @@ C:\Program Files\Netease\MuMuPlayer-12.0\shell\adb.exe
 
 The setting is saved to `data/settings.json` and used for all future captures.
 
+### Which emulator (multiple instances)
+
+**Settings → ADB Configuration → Device.** Leave it on **Auto-detect** — the tool
+picks the emulator that has a live game connection on port 30101. Only choose a
+specific device if auto-detect grabs the wrong one. A dropped/kicked game session
+(the "logged in on another device" dialog) has no port-30101 connection, so
+auto-detect skips it.
+
+### Troubleshooting: empty captures / "No ADB device detected"
+
+- **`adb devices` is empty after an emulator restart.** The adb server drops its
+  TCP connections when MuMu restarts and doesn't always reconnect. Fix:
+  ```
+  <adb.exe> kill-server
+  <adb.exe> connect 127.0.0.1:16384
+  ```
+  (16384 is MuMu instance 1; instance 2 is usually 16416, +32 per instance — check
+  MuMu's settings). Then reload the Settings page.
+- **Capture runs but the pcap is ~24 bytes (0 packets).** tcpdump filters
+  `tcp port 30101` and caught nothing — either the wrong emulator was targeted
+  (see above), or the game wasn't sending traffic during the window. Keep the
+  target screen open and scrolling for the whole capture.
+- **Game only shows connections on `:443` (TLS), never `:30101`.** That game
+  session is disconnected/kicked — relaunch the game app (not just the emulator)
+  and get fully back in-world before capturing.
+
 ---
 
 ## Capturing data
 
 1. Make sure your MuMu emulator is running and the game is open
-2. Go to the **Dashboard** and select an event (e.g. *King of Icefield*) and phase
-3. Click **Start Capture** — tcpdump starts on the device
-4. Navigate to the ranking or score screen in-game and scroll through all entries
-5. Click **Stop** — the pcap is pulled from the device and decoded automatically
+2. Go to the **Dashboard** and click **Start Capture** — tcpdump starts on the device
+3. Navigate to whatever ranking, score, or profile screens you care about in-game and
+   scroll through all entries
+4. Click **Stop** — the pcap is pulled from the device and processed automatically
 
-Session files are named `{event-id}-{YYYYMMDDHHmmss}` (e.g. `king-of-icefield-20260828-143022`).
+Processing scans the capture for **every** known protocol. For each one found it writes:
+
+- a per-session history file `data/{session-id}_{protocol-id}.json` (used by **Compare**), and
+- a merged "latest" file `data/latest/{wire-protocol-id}.json` holding the current state of
+  every category of that protocol (e.g. all 8 King of Icefield stage tabs live in
+  `data/latest/12803.json`), updated in place — a capture only touches the categories it saw.
+
+Session files are named `capture-{YYYYMMDD-HHMMSS}`.
+
+### From the command line
+
+```bash
+python -m capture --duration 60          # capture 60s, then process
+python -m capture --reprocess X.pcap      # re-run processing on an existing pcap
+```
+
+### On a schedule
+
+Go to **Schedule** to run a fixed-duration capture automatically every N minutes / hours /
+days. The emulator must be running with the relevant screens open — a scheduled run only
+records whatever traffic is flowing at the time. An enabled schedule survives a restart
+(`data/schedule.json`).
 
 ---
 
@@ -77,13 +124,50 @@ For new events (SVS prep score, King of Icefield score, etc.):
 
 ---
 
+## Event schedule
+
+Open the **Events** screen in-game during a capture and the **Events** page shows the
+decoded calendar (protocol 9901) — activity id, start/end (UTC, matching the in-game
+calendar), phase count, status. The game doesn't transmit event *names*, so type them into
+the Name column; they're saved to `data/activity_names.json` and reused on every future
+capture.
+
+Other timestamps in the app (capture times, next scheduled run) are shown in the server's
+local time.
+
+---
+
+## Calendar updates
+
+The **Calendar** page turns each capture's event schedule into an observed-schedule
+snapshot — activity name (from `data/activity_names.json`), UTC window, and the computed
+**rotation day** (rot1 grid anchored in `data/rotation.json`, default `2026-08-24`, 28-day
+cycle). It's written to `data/calendar_update.md` (+ `.json`) on every capture.
+
+Workflow: capture daily → copy `data/calendar_update.md` into the *Whiteout Survival -
+Calendar* project's Claude → it reconciles that project's `data/events.json` (adds new
+events, confirms rotation windows, flags drift). wos-analytics never touches `events.json`
+itself.
+
+---
+
+## State directory
+
+The **States** page lists every state seen on the zoomed-out World Map (protocol 10920):
+state number, name, President, Leading Emblems, founding date. It **accumulates** into
+`data/states.json` — each capture merges the states it panned over and leaves the rest, so
+you only need to scan new areas of the map going forward.
+
+---
+
 ## Running the calculator
 
-Go to **Calculator**, select:
-- **Dataset A** — e.g. Alliance Power capture
-- **Dataset B** — e.g. event score capture
+**Compare** joins any two per-session datasets on player ID and shows `(A / B) × 1000` —
+e.g. Alliance Power vs event score, from different sessions.
 
-The table shows each player's rank, both values, and the computed metric `(A / B) × 1000`. Power and score captures can be from different sessions — players are matched by their stable in-game ID.
+**Calculators** are per-event point planners. Where a stage has a `capture_protocol_id`,
+"Load my current scores" pulls your latest captured score for that stage from the merged
+`data/latest/` files (set your in-game name under **⚙ Settings** first).
 
 ---
 
@@ -98,8 +182,8 @@ storage/        JSON snapshot store, player cache, settings
 calculator/     Metric formula engine
 web/            Flask app, routes, processing pipeline, HTML templates
 data/           Runtime data (gitignored) — snapshots, cache, settings
-events.json     All WOS event definitions (used to populate event selector)
-config.py       Port, known protocol IDs, defaults
+events.json     All WOS event definitions (used by the event calculators)
+config.py       Port, capture duration, known protocol IDs, defaults
 run.py          Entry point
 ```
 
@@ -111,9 +195,17 @@ All data is stored locally under `data/` (gitignored):
 
 | File | Contents |
 |------|----------|
-| `{session-id}_meta.json` | Session metadata (event, phase, timestamp) |
-| `{session-id}_{protocol-id}.json` | Decoded player records for a protocol |
+| `{session-id}_meta.json` | Session metadata (source, timestamp, protocols) |
+| `{session-id}_{protocol-id}.json` | Decoded player records for a protocol (per capture) |
 | `{session-id}_discovery.json` | All protocol IDs seen in the capture |
+| `latest/{wire-protocol-id}.json` | Merged current state per wire protocol, all categories |
+| `event_schedule.json` | Latest decoded Events calendar (protocol 9901) |
+| `activity_names.json` | Your activity-id → event-name map for the Events page |
+| `states.json` | Accumulated state directory (protocol 10920), keyed by state number |
+| `chiefs.json` | Chief profiles seen via protocol 1010, keyed by player id |
+| `rotation.json` | Rotation-cycle anchor (rot1 date + cycle length) |
+| `calendar_update.md` / `.json` | Observed event schedule for the Calendar project's AI |
 | `player_cache.json` | Persistent player name/value cache across sessions |
 | `protocols.json` | User-registered protocol IDs |
-| `settings.json` | App settings (ADB path, etc.) |
+| `settings.json` | App settings (ADB path, ADB device, player name) |
+| `schedule.json` | Scheduled-capture config (interval, last run) |

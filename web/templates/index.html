@@ -12,42 +12,17 @@
   </span>
 </div>
 
-<!-- Player Profiles panel -->
-<div class="card" id="profiles-card">
-  <h2>Step 1 — Player Profiles</h2>
-  <p class="text-muted" style="font-size:.875rem; margin-bottom:.75rem;">
-    Ranking protocols only carry a player's ID, not their name — names come from
-    tapping into player profile cards in-game. Run this capture first (then tap
-    into a handful of players you care about, e.g. top alliance/state ranks)
-    so future captures can resolve names automatically.
-    <strong>{{ profile_count }}</strong> player{{ '' if profile_count == 1 else 's' }} known so far.
-  </p>
-  <button class="btn btn-secondary" id="btn-start-profiles" onclick="startCapture('{{ member_profiles_event_id }}', null)">Capture Player Profiles</button>
-</div>
-
 <!-- Capture panel -->
 <div class="card" id="capture-card">
-  <h2>Step 2 — New Capture</h2>
+  <h2>Capture</h2>
+  <p class="text-muted" style="font-size:.875rem; margin-bottom:.75rem;">
+    Start a capture, open the ranking / profile screens you care about in-game and scroll
+    through them, then Stop. Every known protocol seen in the traffic is decoded and its
+    "latest" dataset updated. <strong>{{ profile_count }}</strong> player profile{{ '' if profile_count == 1 else 's' }} known so far.
+  </p>
 
-  {% if profile_count == 0 %}
-  <div class="alert alert-error" id="gate-warning">
-    Capture player profiles first (Step 1 above) — event captures are disabled until at least one profile is known.
-  </div>
-  {% endif %}
-
-  <div class="form-row cols-2">
-    <div>
-      <label for="event-select">Event</label>
-      <select id="event-select" {{ 'disabled' if profile_count == 0 }}><option value="">Loading events...</option></select>
-    </div>
-    <div>
-      <label for="phase-select">Phase <span class="text-muted">(optional)</span></label>
-      <select id="phase-select" {{ 'disabled' if profile_count == 0 }}><option value="">— select event first —</option></select>
-    </div>
-  </div>
-
-  <div class="flex gap-1 mt-1" style="gap:.75rem;">
-    <button class="btn btn-primary" id="btn-start" onclick="startCapture()" {{ 'disabled' if profile_count == 0 }}>Start Capture</button>
+  <div class="flex gap-1" style="gap:.75rem;">
+    <button class="btn btn-primary" id="btn-start" onclick="startCapture()">Start Capture</button>
     <button class="btn btn-danger" id="btn-stop" onclick="stopCapture()" disabled>Stop</button>
   </div>
 
@@ -59,9 +34,24 @@
     <div id="result-links" class="mt-1" style="display:none; font-size:.875rem;">
       View: <a id="link-discovery" href="#">Discovery report</a> |
       <a href="/history">History</a> |
-      <a href="/results">Calculator</a>
+      <a href="/results">Compare</a>
     </div>
   </div>
+</div>
+
+<!-- Schedule summary -->
+<div class="card flex gap-1" style="padding:.75rem 1.25rem; justify-content:space-between;">
+  <span style="font-size:.875rem;">
+    {% if schedule.enabled %}
+      <span class="status-dot dot-complete"></span>
+      Auto-capture every {{ schedule.interval_value }} {{ schedule.interval_unit }}
+      {% if next_run %}· next {{ next_run | int | timestamp_to_str }}{% endif %}
+    {% else %}
+      <span class="status-dot dot-idle"></span> Auto-capture off
+    {% endif %}
+    {% if schedule.last_result %}<span class="text-muted"> · last: {{ schedule.last_result }}</span>{% endif %}
+  </span>
+  <a href="/schedule" style="font-size:.875rem;">Manage schedule</a>
 </div>
 
 <!-- Recent sessions -->
@@ -70,14 +60,13 @@
   <h2>Recent Sessions</h2>
   <table>
     <thead>
-      <tr><th>Session</th><th>Event</th><th>Phase</th><th>Protocols</th><th>Records</th><th></th></tr>
+      <tr><th>Session</th><th>Source</th><th>Protocols</th><th>Records</th><th></th></tr>
     </thead>
     <tbody>
       {% for s in sessions %}
       <tr>
         <td class="mono">{{ s.session_id }}</td>
-        <td>{{ s.event_name }}</td>
-        <td>{{ s.phase or '—' }}</td>
+        <td>{{ s.source }}</td>
         <td>
           {% for pid in s.protocols_decoded %}
             <span class="badge badge-blue">{{ pid }}</span>
@@ -100,66 +89,27 @@
 
 {% block scripts %}
 <script>
-let events = [];
 let pollInterval = null;
 let currentSessionId = null;
 
-// Load events from API
-fetch('/api/events')
-  .then(r => r.json())
-  .then(data => {
-    events = data;
-    const sel = document.getElementById('event-select');
-    sel.innerHTML = '<option value="">— select event —</option>';
-    data.forEach(e => {
-      const opt = document.createElement('option');
-      opt.value = e.id;
-      opt.textContent = `${e.name} (${e.category})`;
-      sel.appendChild(opt);
+function startCapture() {
+  fetch('/capture/start', { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { alert(data.error); return; }
+      currentSessionId = data.session_id;
+      document.getElementById('btn-start').disabled = true;
+      document.getElementById('btn-stop').disabled = false;
+      document.getElementById('status-panel').style.display = 'block';
+      document.getElementById('result-links').style.display = 'none';
+      pollInterval = setInterval(pollStatus, 2000);
+      pollStatus();
     });
-  });
-
-document.getElementById('event-select').addEventListener('change', function() {
-  const event = events.find(e => e.id === this.value);
-  const phaseSel = document.getElementById('phase-select');
-  phaseSel.innerHTML = '<option value="">— no phase —</option>';
-  if (event && event.phases && event.phases.length) {
-    event.phases.forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p.name;
-      opt.textContent = p.name;
-      phaseSel.appendChild(opt);
-    });
-  }
-});
-
-function startCapture(fixedEventId, fixedPhase) {
-  const eventId = fixedEventId !== undefined ? fixedEventId : document.getElementById('event-select').value;
-  const phase = fixedPhase !== undefined ? fixedPhase : (document.getElementById('phase-select').value || null);
-  if (!eventId) { alert('Please select an event first.'); return; }
-
-  fetch('/capture/start', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({event_id: eventId, phase: phase})
-  })
-  .then(r => r.json())
-  .then(data => {
-    if (data.error) { alert(data.error); return; }
-    currentSessionId = data.session_id;
-    document.getElementById('btn-start').disabled = true;
-    document.getElementById('btn-start-profiles').disabled = true;
-    document.getElementById('btn-stop').disabled = false;
-    document.getElementById('status-panel').style.display = 'block';
-    document.getElementById('result-links').style.display = 'none';
-    pollInterval = setInterval(pollStatus, 2000);
-    pollStatus();
-  });
 }
 
 function stopCapture() {
   document.getElementById('btn-stop').disabled = true;
-  fetch('/capture/stop', {method: 'POST'}).then(() => pollStatus());
+  fetch('/capture/stop', { method: 'POST' }).then(() => pollStatus());
 }
 
 function pollStatus() {
@@ -168,20 +118,18 @@ function pollStatus() {
     .then(data => {
       const dot = document.getElementById('status-dot');
       const txt = document.getElementById('status-text');
-      const classes = ['dot-idle','dot-capturing','dot-processing','dot-complete','dot-error'];
       dot.className = 'status-dot dot-' + (data.status || 'idle');
       txt.textContent = data.message || data.status;
 
       if (data.status === 'complete' || data.status === 'error') {
         clearInterval(pollInterval);
         document.getElementById('btn-start').disabled = false;
-        document.getElementById('btn-start-profiles').disabled = false;
         document.getElementById('btn-stop').disabled = true;
         if (data.status === 'complete' && data.session_id) {
           document.getElementById('result-links').style.display = 'block';
           document.getElementById('link-discovery').href = '/discovery/' + data.session_id;
-          // A completed capture may have populated the player cache for the
-          // first time — reload to re-evaluate the profiles-first gate.
+          // A completed capture may have populated the player cache — reload
+          // so the profile count and recent sessions refresh.
           location.reload();
         }
       }

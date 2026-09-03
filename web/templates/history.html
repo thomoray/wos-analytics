@@ -10,8 +10,7 @@
     <thead>
       <tr>
         <th>Session ID</th>
-        <th>Event</th>
-        <th>Phase</th>
+        <th>Source</th>
         <th>Captured</th>
         <th>Protocols</th>
         <th>Records</th>
@@ -22,8 +21,7 @@
       {% for s in sessions %}
       <tr>
         <td class="mono" style="font-size:.75rem;">{{ s.session_id }}</td>
-        <td>{{ s.event_name }}</td>
-        <td>{{ s.phase or '—' }}</td>
+        <td>{{ s.source }}</td>
         <td class="text-muted" style="font-size:.8rem;">
           {{ s.captured_at | int | timestamp_to_str if s.captured_at else '—' }}
         </td>

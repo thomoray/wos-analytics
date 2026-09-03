@@ -24,14 +24,20 @@ class ADBCapture:
         local_path = capture.pull_pcap("data/my-session.pcap")
     """
 
-    def __init__(self, adb_path: str | None = None):
+    def __init__(self, adb_path: str | None = None, adb_serial: str | None = None):
+        get_setting = None
+        try:
+            from storage.settings import get as get_setting
+        except Exception:
+            get_setting = None
+
         if adb_path is None:
-            try:
-                from storage.settings import get as get_setting
-                adb_path = get_setting("adb_path") or config.ADB_PATH
-            except Exception:
-                adb_path = config.ADB_PATH
+            adb_path = (get_setting("adb_path") if get_setting else None) or config.ADB_PATH
+        if adb_serial is None and get_setting:
+            adb_serial = get_setting("adb_serial") or None
+
         self.adb_path = adb_path
+        self._configured_serial = adb_serial or None
         self._tcpdump_pid: str | None = None
         self._remote_pcap = config.REMOTE_PCAP_PATH
         self._serial: str | None = None
@@ -130,37 +136,117 @@ class ADBCapture:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _resolve_serial(self) -> str | None:
-        """Pick a target device serial, in case multiple are attached to adb.
+    def _list_attached(self) -> list[dict]:
+        """[{serial, model}, ...] for attached, authorised devices."""
+        try:
+            result = subprocess.run(
+                [self.adb_path, "devices", "-l"],
+                capture_output=True, text=True, timeout=10,
+            )
+        except Exception as exc:
+            logger.warning("adb devices failed: %s", exc)
+            return []
+        out = []
+        for line in result.stdout.splitlines():
+            if not line or line.startswith("List"):
+                continue
+            parts = line.split()
+            if len(parts) < 2 or parts[1] != "device":
+                continue
+            model = next((p.split(":", 1)[1] for p in parts[2:] if p.startswith("model:")), "")
+            out.append({"serial": parts[0], "model": model})
+        return out
 
-        MuMu can expose the same emulator instance under two adb entries
-        (e.g. `emulator-5554` and `127.0.0.1:<port>`), which makes bare
-        `adb shell ...` calls fail with "more than one device/emulator".
-        Pin a single serial for the life of this capture session instead.
+    def _android_id(self, serial: str) -> str:
+        """Stable per-emulator-instance id — MuMu exposes one instance under
+        several adb serials, and they all share this."""
+        try:
+            r = subprocess.run(
+                [self.adb_path, "-s", serial, "shell", "settings", "get", "secure", "android_id"],
+                capture_output=True, text=True, timeout=10,
+            )
+            return r.stdout.strip()
+        except Exception:
+            return ""
+
+    def _has_game_connection(self, serial: str) -> bool:
+        """True if this device has a live TCP connection on the game port."""
+        try:
+            r = subprocess.run(
+                [self.adb_path, "-s", serial, "shell", "ss", "-tn"],
+                capture_output=True, text=True, timeout=10,
+            )
+        except Exception:
+            return False
+        needle = f":{config.GAME_PORT}"
+        return any(needle in l and ("ESTAB" in l or "SYN-SENT" in l) for l in r.stdout.splitlines())
+
+    def _resolve_serial(self) -> str | None:
+        """Pick a target device serial when multiple are attached to adb.
+
+        MuMu exposes each emulator instance under several adb entries
+        (`emulator-5554`, `127.0.0.1:16384`, …) and can run more than one
+        instance at once. Priority:
+          1. the serial chosen in Settings (adb_serial), if still attached
+          2. the only attached device
+          3. a device with a live game connection on GAME_PORT
+          4. the first attached device (with a warning)
+        The choice is pinned for the life of this capture session.
         """
         if self._serial:
             return self._serial
-        try:
-            result = subprocess.run(
-                [self.adb_path, "devices"],
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            lines = [l for l in result.stdout.splitlines() if l and not l.startswith("List")]
-            candidates = [
-                parts[0] for l in lines if len(parts := l.split()) >= 2 and parts[1] == "device"
-            ]
-            if candidates:
-                self._serial = candidates[0]
-                if len(candidates) > 1:
-                    logger.warning(
-                        "Multiple ADB devices attached (%s); using %s.",
-                        ", ".join(candidates), self._serial,
-                    )
-        except Exception as exc:
-            logger.warning("Failed to resolve ADB device serial: %s", exc)
+
+        attached = self._list_attached()
+        serials = [d["serial"] for d in attached]
+        if not serials:
+            return None
+
+        if self._configured_serial and self._configured_serial in serials:
+            self._serial = self._configured_serial
+            return self._serial
+
+        if len(serials) == 1:
+            self._serial = serials[0]
+            return self._serial
+
+        for s in serials:
+            if self._has_game_connection(s):
+                self._serial = s
+                logger.info(
+                    "Multiple ADB devices (%s); using %s (live game connection on port %d).",
+                    ", ".join(serials), s, config.GAME_PORT,
+                )
+                return self._serial
+
+        self._serial = serials[0]
+        logger.warning(
+            "Multiple ADB devices (%s), none with a game connection; using %s. "
+            "Pick one under Settings → ADB.",
+            ", ".join(serials), self._serial,
+        )
         return self._serial
+
+    @classmethod
+    def list_devices(cls, adb_path: str | None = None) -> list[dict]:
+        """[{serial, model, game_connected}, ...] for the Settings device picker,
+        one row per real emulator instance (adb aliases collapsed by android_id)."""
+        cap = cls(adb_path=adb_path)
+        by_instance: dict[str, dict] = {}
+        for d in cap._list_attached():
+            serial = d["serial"]
+            key = cap._android_id(serial) or serial
+            existing = by_instance.get(key)
+            # Prefer a stable "127.0.0.1:<port>" serial as the representative.
+            prefer = serial.startswith("127.0.0.1:")
+            if existing is None or (prefer and not existing["serial"].startswith("127.0.0.1:")):
+                by_instance[key] = {
+                    "serial": serial,
+                    "model": d["model"],
+                    "game_connected": cap._has_game_connection(serial),
+                }
+        devices = list(by_instance.values())
+        devices.sort(key=lambda d: (not d["game_connected"], d["serial"]))
+        return devices
 
     def _base_args(self) -> list[str]:
         """adb invocation prefix, pinned to a single device serial when known."""

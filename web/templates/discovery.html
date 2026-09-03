@@ -6,9 +6,9 @@
 
 {% if meta %}
 <div class="card" style="padding:.75rem 1.25rem; margin-bottom:.75rem;">
-  <span class="badge badge-blue">{{ meta.event_name }}</span>
-  {% if meta.phase %}<span class="badge badge-orange" style="margin-left:.4rem;">{{ meta.phase }}</span>{% endif %}
+  <span class="badge badge-blue">{{ meta.source }}</span>
   <span class="mono text-muted" style="font-size:.75rem; margin-left:.75rem;">{{ session_id }}</span>
+  {% if meta.captured_at %}<span class="text-muted" style="font-size:.75rem; margin-left:.5rem;">{{ meta.captured_at | int | timestamp_to_str }}</span>{% endif %}
 </div>
 {% endif %}
 

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Event Schedule — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Event Schedule</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  The in-game Events calendar (protocol 9901). Start/end are <strong>UTC</strong>, matching the
+  in-game calendar. One row per phase — an event that runs now <em>and</em> is scheduled again
+  later appears twice, once per phase. The game doesn't send event <em>names</em> — type them
+  in the Name column and they're saved to <span class="mono">data/activity_names.json</span>.
+  {% if captured_at %}
+  <br>Captured {{ captured_at | int | timestamp_to_str }}
+  {% if session_id %}<span class="mono">({{ session_id }})</span>{% endif %}.
+  {% endif %}
+</p>
+
+{% if not rows %}
+<div class="card">
+  <p class="text-muted">No event schedule captured yet. Open the <strong>Events</strong> screen
+  in-game during a capture, then reprocess or re-capture.</p>
+</div>
+{% else %}
+<div class="card">
+  <div class="flex" style="justify-content:space-between; margin-bottom:.75rem; gap:1rem; flex-wrap:wrap;">
+    <div class="flex gap-1" style="gap:.5rem; flex-wrap:wrap;">
+      <input type="text" id="filter" placeholder="Filter by name or ID..." style="max-width:240px;"
+             oninput="applyFilter()">
+      <select id="status-filter" style="width:auto;" onchange="applyFilter()">
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="ended">Ended</option>
+      </select>
+    </div>
+    <span class="text-muted" style="font-size:.8rem;" id="count-label">{{ rows | length }} phases</span>
+  </div>
+
+  <table id="events-table">
+    <thead>
+      <tr>
+        <th data-sort="name" data-type="text" style="width:14rem; cursor:pointer;">Name <span class="sort-ind"></span></th>
+        <th data-sort="id" data-type="num" class="mono" style="cursor:pointer;">Activity ID <span class="sort-ind"></span></th>
+        <th data-sort="phase" data-type="num" style="cursor:pointer;">Phase <span class="sort-ind"></span></th>
+        <th data-sort="start" data-type="num" style="cursor:pointer;">Start <span class="sort-ind"></span></th>
+        <th data-sort="end" data-type="num" style="cursor:pointer;">End <span class="sort-ind"></span></th>
+        <th data-sort="status" data-type="text" style="cursor:pointer;">Status <span class="sort-ind"></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr data-name="{{ (r.name or ('activity ' ~ r.activity_id)) | lower }}"
+          data-id="{{ r.activity_id }}"
+          data-phase="{{ r.phase }}"
+          data-start="{{ r.start or 0 }}"
+          data-end="{{ r.end or 0 }}"
+          data-status="{{ r.status }}"
+          data-search="{{ (r.name or '') | lower }} {{ r.activity_id }}">
+        <td>
+          <input type="text" value="{{ r.name }}" placeholder="Activity {{ r.activity_id }}"
+                 data-id="{{ r.activity_id }}" onchange="saveName(this)">
+        </td>
+        <td class="mono">{{ r.activity_id }}</td>
+        <td>{{ r.phase }}{% if r.phase_count > 1 %} / {{ r.phase_count }}{% endif %}</td>
+        <td class="text-muted" style="font-size:.8rem;">{{ r.start | int | timestamp_to_utc if r.start else '—' }}</td>
+        <td class="text-muted" style="font-size:.8rem;">{{ r.end | int | event_end_utc if r.end else '—' }}</td>
+        <td>
+          {% if r.status == 'active' %}<span class="badge badge-green">active</span>
+          {% elif r.status == 'upcoming' %}<span class="badge badge-blue">upcoming</span>
+          {% else %}<span class="badge badge-orange">ended</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<style>
+  #events-table th .sort-ind { font-size:.7rem; color:var(--text-muted); }
+  #events-table th:hover { color:var(--text); }
+</style>
+<script>
+const table = document.getElementById('events-table');
+let sortState = { key: 'start', dir: 1 };  // matches the server's default order
+
+function applyFilter() {
+  const q = document.getElementById('filter').value.trim().toLowerCase();
+  const status = document.getElementById('status-filter').value;
+  const rows = table.querySelectorAll('tbody tr');
+  let visible = 0;
+  rows.forEach(row => {
+    const match = (!q || row.dataset.search.includes(q))
+               && (!status || row.dataset.status === status);
+    row.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('count-label').textContent = visible + ' of ' + rows.length + ' phases';
+}
+
+function sortBy(key, type) {
+  sortState.dir = (sortState.key === key) ? -sortState.dir : 1;
+  sortState.key = key;
+
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a, b) => {
+    let av = a.dataset[key], bv = b.dataset[key];
+    if (type === 'num') { av = Number(av); bv = Number(bv); }
+    if (av < bv) return -sortState.dir;
+    if (av > bv) return sortState.dir;
+    return 0;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+
+  table.querySelectorAll('th .sort-ind').forEach(s => s.textContent = '');
+  const th = table.querySelector(`th[data-sort="${key}"] .sort-ind`);
+  if (th) th.textContent = sortState.dir === 1 ? '▲' : '▼';
+}
+
+table.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => sortBy(th.dataset.sort, th.dataset.type));
+});
+
+function saveName(input) {
+  const id = input.dataset.id;
+  fetch('/events/name', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ activity_id: Number(id), name: input.value.trim() })
+  })
+  .then(r => r.json())
+  .then(d => {
+    input.style.borderColor = d.error ? 'var(--red)' : 'var(--green)';
+    setTimeout(() => { input.style.borderColor = ''; }, 900);
+    if (d.error) return;
+    // Keep every phase row for this activity in sync.
+    const name = input.value.trim();
+    table.querySelectorAll(`tr[data-id="${id}"]`).forEach(row => {
+      const field = row.querySelector('input[type="text"]');
+      if (field !== input) field.value = name;
+      row.dataset.name = name.toLowerCase() || ('activity ' + id);
+      row.dataset.search = name.toLowerCase() + ' ' + id;
+    });
+  });
+}
+
+// Show the initial sort indicator (server already sorted by start ascending).
+const startInd = table.querySelector('th[data-sort="start"] .sort-ind');
+if (startInd) startInd.textContent = '▲';
+applyFilter();
+</script>
+{% endblock %}

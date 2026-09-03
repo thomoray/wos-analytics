@@ -5,12 +5,12 @@ import pathlib
 import threading
 import time
 import unicodedata
-from datetime import datetime
 
 from flask import Blueprint, jsonify, render_template, request, redirect, url_for
 
 import config
 from capture.adb_capture import ADBCapture
+from capture import session as capture_session
 from storage import settings as app_settings
 from calculator.metrics import MetricsCalculator
 from calculator.event_data import EVENT_CALCULATORS
@@ -18,16 +18,13 @@ from protocol.registry import registry, ProtocolConfig
 from storage.snapshot import SnapshotStore
 from storage.player_cache import PlayerCache
 from storage.alliance_cache import AllianceCache
+from web import scheduler
 
 logger = logging.getLogger(__name__)
 bp = Blueprint("main", __name__)
 
 store = SnapshotStore()
 calculator = MetricsCalculator()
-
-# Sentinel event_id for the dedicated "capture player profiles" flow — not a
-# real game event, so it's exempt from the profiles-first gate below.
-MEMBER_PROFILES_EVENT_ID = "member-profiles"
 
 # ------------------------------------------------------------------
 # In-memory capture state (single-user local tool)
@@ -36,9 +33,8 @@ _lock = threading.Lock()
 _capture_state: dict = {
     "status": "idle",           # idle | capturing | processing | complete | error
     "session_id": None,
-    "event_id": None,
-    "event_name": None,
-    "phase": None,
+    "source": None,
+    "started_at": None,
     "message": "",
     "result": None,
     "pcap_path": None,
@@ -52,11 +48,6 @@ def _load_events() -> list[dict]:
         return json.loads(pathlib.Path(config.EVENTS_FILE).read_text())
     except Exception:
         return []
-
-
-def _make_session_id(event_id: str) -> str:
-    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    return f"{event_id}-{ts}"
 
 
 # ------------------------------------------------------------------
@@ -76,7 +67,8 @@ def index():
         state=state,
         adb_ok=adb_ok,
         profile_count=profile_count,
-        member_profiles_event_id=MEMBER_PROFILES_EVENT_ID,
+        schedule=scheduler.load_config(),
+        next_run=scheduler.next_run_time(),
     )
 
 
@@ -97,40 +89,19 @@ def api_events():
 def capture_start():
     global _capture, _capture_thread
 
-    with _lock:
-        if _capture_state["status"] == "capturing":
-            return jsonify({"error": "Capture already running"}), 400
+    # One capture at a time across the web UI, the scheduler, and the CLI.
+    if not capture_session.try_acquire():
+        return jsonify({"error": "A capture is already running"}), 409
 
-    data = request.get_json() or {}
-    event_id = data.get("event_id", "unknown")
-    phase = data.get("phase") or None
-
-    if event_id != MEMBER_PROFILES_EVENT_ID and not PlayerCache().get_all():
-        return jsonify({
-            "error": (
-                "No player profiles captured yet. Run a Player Profiles capture "
-                "first (tap into a few players' profile cards in-game) so names "
-                "can be resolved for ranking captures."
-            )
-        }), 400
-
-    if event_id == MEMBER_PROFILES_EVENT_ID:
-        event_name = "Member Profiles"
-    else:
-        # Resolve event name from events.json
-        events = _load_events()
-        event_name = next((e["name"] for e in events if e["id"] == event_id), event_id)
-
-    session_id = _make_session_id(event_id)
+    session_id = capture_session.new_session_id()
     pcap_path = pathlib.Path(config.DATA_DIR) / f"{session_id}.pcap"
 
     with _lock:
         _capture_state.update({
             "status": "capturing",
             "session_id": session_id,
-            "event_id": event_id,
-            "event_name": event_name,
-            "phase": phase,
+            "source": "manual",
+            "started_at": time.time(),
             "message": "Starting ADB capture...",
             "result": None,
             "pcap_path": str(pcap_path),
@@ -147,10 +118,12 @@ def capture_start():
                 _capture_state["message"] = f"Capturing on interface {iface}..."
             cap.start_capture(iface)
         except Exception as exc:
+            logger.error("Capture start error: %s", exc)
+            _capture = None
             with _lock:
                 _capture_state["status"] = "error"
                 _capture_state["message"] = f"Capture failed to start: {exc}"
-            logger.error("Capture start error: %s", exc)
+            capture_session.release()
 
     _capture_thread = threading.Thread(target=_do_capture, daemon=True)
     _capture_thread.start()
@@ -176,19 +149,10 @@ def capture_stop():
         pcap_path = state_copy["pcap_path"]
 
         try:
-            cap.stop_capture()
-            cap.pull_pcap(pcap_path)
-
             with _lock:
-                _capture_state["message"] = "Processing PCAP..."
-
-            from web.pipeline import process_capture
-            result = process_capture(
-                session_id=session_id,
-                pcap_path=pcap_path,
-                event_id=state_copy["event_id"],
-                event_name=state_copy["event_name"],
-                phase=state_copy["phase"],
+                _capture_state["message"] = "Stopping tcpdump, pulling pcap, processing..."
+            result = capture_session.stop_and_process(
+                cap, session_id, pcap_path, source="manual"
             )
             with _lock:
                 _capture_state["status"] = "complete"
@@ -206,6 +170,7 @@ def capture_stop():
                 cap.cancel()
         finally:
             _capture = None
+            capture_session.release()
 
     threading.Thread(target=_do_stop, daemon=True).start()
     return jsonify({"status": "processing"})
@@ -214,7 +179,9 @@ def capture_stop():
 @bp.route("/capture/status")
 def capture_status():
     with _lock:
-        return jsonify(dict(_capture_state))
+        state = dict(_capture_state)
+    state["busy"] = capture_session.is_busy()
+    return jsonify(state)
 
 
 # ------------------------------------------------------------------
@@ -329,6 +296,99 @@ def alliance_detail(alliance_id):
 
 
 # ------------------------------------------------------------------
+# Event schedule — the in-game Events calendar (protocol 9901). Activity
+# names aren't on the wire, so they're kept in an editable map.
+# ------------------------------------------------------------------
+
+@bp.route("/events")
+def events():
+    from protocol.known.event_schedule import load_names, activity_status
+
+    data = store.load_event_schedule()
+    names = load_names()
+    now = time.time()
+    rows = []
+    if data:
+        # One row per phase — a multi-phase activity (e.g. one running now plus
+        # one scheduled later) shows up once per phase, mirroring the in-game
+        # calendar, so its id appears more than once.
+        for a in data.get("activities", []):
+            phases = a.get("phases") or [[a.get("start"), a.get("end")]]
+            for i, phase in enumerate(phases, 1):
+                start, end = (phase + [None, None])[:2]
+                rows.append({
+                    "activity_id": a["activity_id"],
+                    "name": names.get(a["activity_id"], ""),
+                    "phase": i,
+                    "phase_count": len(phases),
+                    "start": start,
+                    "end": end,
+                    "status": activity_status(now, start, end),
+                })
+        rows.sort(key=lambda r: (r["start"] or 0, r["activity_id"], r["phase"]))
+    return render_template(
+        "events.html",
+        rows=rows,
+        captured_at=data.get("captured_at") if data else None,
+        session_id=data.get("session_id") if data else None,
+    )
+
+
+@bp.route("/calendar")
+def calendar_update():
+    """The observed-schedule snapshot for the Calendar app — copy into that
+    project's Claude to reconcile data/events.json."""
+    from calsync.observe import UPDATE_MD, build_update_from_store
+
+    md = build_update_from_store(store)
+    return render_template("calendar_update.html", markdown=md, path=str(UPDATE_MD))
+
+
+@bp.route("/events/name", methods=["POST"])
+def events_name():
+    from protocol.known.event_schedule import set_name
+
+    d = request.get_json() or {}
+    try:
+        activity_id = int(d["activity_id"])
+    except (KeyError, ValueError, TypeError):
+        return jsonify({"error": "bad activity_id"}), 400
+    set_name(activity_id, str(d.get("name", "")).strip())
+    return jsonify({"status": "ok"})
+
+
+# ------------------------------------------------------------------
+# States — the world-map state directory (protocol 10920), accumulated
+# across captures into data/states.json.
+# ------------------------------------------------------------------
+
+@bp.route("/states")
+def states():
+    rows = store.load_states()
+    rows.sort(key=lambda r: r.get("state", 0))
+    return render_template("states.html", rows=rows)
+
+
+# ------------------------------------------------------------------
+# Chiefs — player profiles seen via protocol 1010, accumulated into
+# data/chiefs.json.
+# ------------------------------------------------------------------
+
+# WOS power-breakdown slots (order the profile "power details" popup uses).
+POWER_SLOTS = {
+    "1": "Building", "2": "Tech", "4": "Hero", "5": "Chief Gear",
+    "6": "Chief Charm", "7": "Troop", "8": "Pet", "9": "War Academy", "10": "Widget",
+}
+
+
+@bp.route("/chiefs")
+def chiefs():
+    rows = store.load_chiefs()
+    rows.sort(key=lambda r: -(r.get("power") or 0))
+    return render_template("chiefs.html", rows=rows, power_slots=POWER_SLOTS)
+
+
+# ------------------------------------------------------------------
 # Event point calculators — per-event stage calculators built from a
 # community spreadsheet, grouped by category (events.json is the source
 # of truth for Solo vs Alliance, not any assumption baked into the data).
@@ -371,31 +431,33 @@ def calculator_view(event_id):
         return "Calculator not found", 404
     category = _event_category(event_id)
 
-    has_capture_support = any(s.get("capture_protocol_id") for s in _calc_stages(calc))
-    matching_sessions = []
-    if has_capture_support:
-        matching_sessions = [s for s in store.list_sessions() if s.event_id == event_id]
+    capture_pids = [s["capture_protocol_id"] for s in _calc_stages(calc) if s.get("capture_protocol_id")]
+    has_capture_support = bool(capture_pids)
+    latest_cats = [
+        store.load_latest_category(registry.wire_protocol_id(pid), pid) for pid in capture_pids
+    ]
+    latest_cats = [c for c in latest_cats if c]
+    capture_available = bool(latest_cats)
+    latest_capture_at = max((c.captured_at for c in latest_cats), default=None)
 
     return render_template(
         "calculator_view.html",
         calc=calc,
         category=category,
         has_capture_support=has_capture_support,
-        matching_sessions=matching_sessions,
+        capture_available=capture_available,
+        latest_capture_at=latest_capture_at,
     )
 
 
 @bp.route("/calculator/<event_id>/current-score")
 def calculator_current_score(event_id):
-    """Look up the configured player's captured score for each stage of this
-    event that has a capture_protocol_id, for one specific session."""
+    """Look up the configured player's most recently captured score for each
+    stage of this event that has a capture_protocol_id, from the merged
+    per-wire-protocol "latest" files."""
     calc = next((c for c in EVENT_CALCULATORS if c["event_id"] == event_id), None)
     if calc is None:
         return jsonify({"error": "Calculator not found"}), 404
-
-    session_id = request.args.get("session_id", "").strip()
-    if not session_id:
-        return jsonify({"error": "session_id is required"}), 400
 
     player_name = app_settings.get("player_name") or ""
     if not player_name:
@@ -412,18 +474,20 @@ def calculator_current_score(event_id):
         return jsonify({"error": f'"{player_name}" not found in the player cache yet.'}), 404
 
     scores = {}
+    as_of = None
     for stage in _calc_stages(calc):
         pid = stage.get("capture_protocol_id")
         if not pid:
             continue
-        dataset = store.load_dataset(session_id, pid)
-        if dataset is None:
+        cat = store.load_latest_category(registry.wire_protocol_id(pid), pid)
+        if cat is None:
             continue
-        rec = next((r for r in dataset.records if r["player_id"] == rid), None)
+        rec = next((r for r in cat.records if r["player_id"] == rid), None)
         if rec:
             scores[stage["name"]] = rec["value"]
+            as_of = max(as_of or 0, cat.captured_at)
 
-    return jsonify({"player_name": player_name, "rid": rid, "scores": scores})
+    return jsonify({"player_name": player_name, "rid": rid, "scores": scores, "as_of": as_of})
 
 
 # ------------------------------------------------------------------
@@ -561,6 +625,49 @@ def protocols_delete(protocol_id):
 
 
 # ------------------------------------------------------------------
+# Schedule — recurring automatic capture + process
+# ------------------------------------------------------------------
+
+@bp.route("/schedule", methods=["GET"])
+def schedule_view():
+    return render_template(
+        "schedule.html",
+        schedule=scheduler.load_config(),
+        next_run=scheduler.next_run_time(),
+        busy=capture_session.is_busy(),
+    )
+
+
+@bp.route("/schedule", methods=["POST"])
+def schedule_save():
+    f = request.form
+    try:
+        cfg = scheduler.ScheduleConfig(
+            enabled=f.get("enabled") == "on",
+            interval_value=max(1, int(f.get("interval_value", 6))),
+            interval_unit=f.get("interval_unit", "hours"),
+            duration_seconds=min(1800, max(10, int(f.get("duration_seconds", 120)))),
+        )
+    except (TypeError, ValueError):
+        return "Invalid schedule settings", 400
+    if cfg.interval_unit not in scheduler.INTERVAL_UNITS:
+        return "Invalid interval unit", 400
+
+    prev = scheduler.load_config()
+    cfg.last_run, cfg.last_result = prev.last_run, prev.last_result
+    scheduler.update_schedule(cfg)
+    return redirect(url_for("main.schedule_view"))
+
+
+@bp.route("/schedule/run-now", methods=["POST"])
+def schedule_run_now():
+    if capture_session.is_busy():
+        return jsonify({"error": "A capture is already running"}), 409
+    scheduler.run_now()
+    return jsonify({"status": "started"})
+
+
+# ------------------------------------------------------------------
 # Settings
 # ------------------------------------------------------------------
 
@@ -571,6 +678,8 @@ def settings():
         updates = {}
         if "adb_path" in request.form:
             updates["adb_path"] = request.form.get("adb_path", "").strip() or config.ADB_PATH
+        if "adb_serial" in request.form:
+            updates["adb_serial"] = request.form.get("adb_serial", "").strip()
         if "player_name" in request.form:
             updates["player_name"] = request.form.get("player_name", "").strip()
         if updates:
@@ -578,6 +687,11 @@ def settings():
         saved = True
 
     current = app_settings.all_settings()
-    # Test current ADB path
     adb_ok = ADBCapture(adb_path=current.get("adb_path")).check_adb_connection()
-    return render_template("settings.html", settings=current, adb_ok=adb_ok, saved=saved)
+    try:
+        adb_devices = ADBCapture.list_devices(adb_path=current.get("adb_path"))
+    except Exception:
+        adb_devices = []
+    return render_template(
+        "settings.html", settings=current, adb_ok=adb_ok, adb_devices=adb_devices, saved=saved
+    )

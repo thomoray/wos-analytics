@@ -63,26 +63,19 @@
 {% if has_capture_support %}
 <div class="card">
   <h2>Populate Current Score from a Capture</h2>
-  {% if not matching_sessions %}
+  {% if not capture_available %}
   <p class="text-muted" style="font-size:.85rem;">
-    No captures found for this event yet. Run a King of Icefield capture from the
-    <a href="/">Dashboard</a> first.
+    No capture data yet — run a capture from the <a href="/">Dashboard</a> with this
+    event's ranking screens open.
   </p>
   {% else %}
   <p class="text-muted" style="font-size:.85rem; margin-bottom:.85rem;">
-    Loads your captured stage scores (from Settings &rarr; My Account) into each stage below,
-    so totals show current + planned instead of starting from zero.
+    Loads your latest captured stage scores (player name from Settings) into each stage
+    below, so totals show current + planned instead of starting from zero.
+    <span class="text-muted">Latest capture: {{ latest_capture_at | int | timestamp_to_str }}</span>
   </p>
   <div class="flex gap-1" style="gap:.75rem; flex-wrap:wrap; align-items:flex-end;">
-    <div style="flex:1; min-width:260px;">
-      <label for="capture-select">Capture</label>
-      <select id="capture-select">
-        {% for s in matching_sessions %}
-        <option value="{{ s.session_id }}">{{ s.session_id }}{% if s.phase %} — {{ s.phase }}{% endif %}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button type="button" class="btn btn-primary" onclick="loadCurrentScore()">Load</button>
+    <button type="button" class="btn btn-primary" onclick="loadCurrentScore()">Load my current scores</button>
     <button type="button" class="btn btn-secondary" onclick="clearCurrentScore()">Clear</button>
   </div>
   <div id="capture-load-msg" class="mt-1" style="font-size:.85rem;"></div>
@@ -160,11 +153,9 @@ function recalcScope(scopeEl) {
 }
 
 function loadCurrentScore() {
-  const sel = document.getElementById('capture-select');
   const msg = document.getElementById('capture-load-msg');
-  if (!sel || !sel.value) return;
   msg.textContent = 'Loading...';
-  fetch('/calculator/{{ calc.event_id }}/current-score?session_id=' + encodeURIComponent(sel.value))
+  fetch('/calculator/{{ calc.event_id }}/current-score')
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data.error) {

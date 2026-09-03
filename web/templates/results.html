@@ -18,7 +18,7 @@
           <option value="">— select session —</option>
           {% for s in sessions %}
           <option value="{{ s.session_id }}" {% if s.session_id == session_a %}selected{% endif %}>
-            {{ s.event_name }}{% if s.phase %} · {{ s.phase }}{% endif %} ({{ s.session_id[-15:] }})
+            {{ s.session_id }}
           </option>
           {% endfor %}
         </select>
@@ -41,7 +41,7 @@
           <option value="">— select session —</option>
           {% for s in sessions %}
           <option value="{{ s.session_id }}" {% if s.session_id == session_b %}selected{% endif %}>
-            {{ s.event_name }}{% if s.phase %} · {{ s.phase }}{% endif %} ({{ s.session_id[-15:] }})
+            {{ s.session_id }}
           </option>
           {% endfor %}
         </select>

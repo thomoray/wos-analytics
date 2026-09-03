@@ -1,23 +1,15 @@
 """Protocol registry — maps protocol IDs to decoders and metadata."""
+import dataclasses
 import importlib
 import json
 import logging
 import pathlib
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 
 import config
+from config import ProtocolConfig
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass
-class ProtocolConfig:
-    protocol_id: int
-    name: str
-    value_field: str | None  # field name that holds the numeric value for the calculator
-    decoder_class: str | None  # dotted module path, e.g. "protocol.known.power_ranking.PowerRankingDecoder"
-    event: str | None = None  # game event or screen this protocol belongs to, e.g. "King of Icefield"
-    entity_label: str = "Player"  # what player_id identifies — "Player" or "Alliance"
 
 
 class ProtocolRegistry:
@@ -32,18 +24,11 @@ class ProtocolRegistry:
         self._configs: dict[int, ProtocolConfig] = {}
         self._decoder_cache: dict[int, object] = {}
 
-    def seed(self, protocols: list[config.ProtocolConfig]) -> None:
-        """Load built-in protocols from config."""
+    def seed(self, protocols: list[ProtocolConfig]) -> None:
+        """Load built-in protocols from config (copied so registry edits don't
+        mutate the config.KNOWN_PROTOCOLS list)."""
         for p in protocols:
-            cfg = ProtocolConfig(
-                protocol_id=p.protocol_id,
-                name=p.name,
-                value_field=p.value_field,
-                decoder_class=p.decoder_class,
-                event=p.event,
-                entity_label=p.entity_label,
-            )
-            self._configs[p.protocol_id] = cfg
+            self._configs[p.protocol_id] = dataclasses.replace(p)
 
     def register(self, cfg: ProtocolConfig) -> None:
         """Register a new protocol (or update an existing one)."""
@@ -85,6 +70,21 @@ class ProtocolRegistry:
 
     def is_known(self, protocol_id: int) -> bool:
         return protocol_id in self._configs
+
+    def wire_protocol_id(self, protocol_id: int) -> int:
+        """The real wire protocol id for a (possibly synthetic) registry id.
+
+        Falls back to the id itself for plain protocols and unknown ids.
+        """
+        cfg = self._configs.get(protocol_id)
+        return (cfg.wire_protocol_id or cfg.protocol_id) if cfg else protocol_id
+
+    def categories_for_wire(self, wire_id: int) -> list[ProtocolConfig]:
+        """All registry entries that share a wire protocol id, sorted by id."""
+        return sorted(
+            (c for c in self._configs.values() if (c.wire_protocol_id or c.protocol_id) == wire_id),
+            key=lambda c: c.protocol_id,
+        )
 
     # ------------------------------------------------------------------
     # Persistence

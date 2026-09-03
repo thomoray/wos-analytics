@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Calendar Update — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Calendar Update</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Observed event schedule from the latest capture (protocol 9901), with rotation
+  days computed. Copy this into the <strong>Whiteout Survival - Calendar</strong>
+  project's Claude to reconcile <span class="mono">data/events.json</span>.
+  Also written to <span class="mono">{{ path }}</span> on every capture.
+</p>
+
+<div class="card">
+  <div class="flex" style="justify-content:flex-end; margin-bottom:.5rem;">
+    <button class="btn btn-secondary" onclick="copyMd()">Copy markdown</button>
+  </div>
+  <pre id="md" style="white-space:pre-wrap; font-size:.8rem; font-family:'SF Mono',ui-monospace,Menlo,monospace; line-height:1.5; overflow-x:auto;">{{ markdown }}</pre>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyMd() {
+  navigator.clipboard.writeText(document.getElementById('md').textContent).then(() => {
+    const b = event.target; const t = b.textContent;
+    b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1200);
+  });
+}
+</script>
+{% endblock %}
