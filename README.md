@@ -169,6 +169,13 @@ e.g. Alliance Power vs event score, from different sessions.
 "Load my current scores" pulls your latest captured score for that stage from the merged
 `data/latest/` files (set your in-game name under **⚙ Settings** first).
 
+**State calculators** (new "State" category on the Calculators page) rank *alliances*
+instead of players — pick a captured Alliance Power dataset, confirm which alliances to
+include, then pick a second captured dataset (e.g. an SVS stage's alliance score) and get
+`(Power ÷ Points) × 1000` per alliance. Re-picking the second capture recalculates against
+whichever alliances are still checked, so you can refresh mid-event without redoing the
+alliance list. See `calculator/alliance_ranking.py`.
+
 ---
 
 ## Project structure

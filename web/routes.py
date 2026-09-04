@@ -15,6 +15,8 @@ from storage import directories
 from storage import settings as app_settings
 from calculator.metrics import MetricsCalculator
 from calculator.event_data import EVENT_CALCULATORS
+from calculator.state_data import STATE_CALCULATORS
+from calculator import alliance_ranking
 from protocol.registry import registry, ProtocolConfig
 from storage.snapshot import SnapshotStore
 from storage.player_cache import PlayerCache
@@ -396,8 +398,72 @@ def calculators():
     grouped: dict[str, list[dict]] = {}
     for calc in EVENT_CALCULATORS:
         category = _event_category(calc["event_id"])
-        grouped.setdefault(category, []).append(calc)
+        grouped.setdefault(category, []).append({**calc, "kind": "event"})
+    for calc in STATE_CALCULATORS:
+        grouped.setdefault("State", []).append({**calc, "kind": "state"})
     return render_template("calculators.html", grouped=grouped)
+
+
+# ------------------------------------------------------------------
+# State calculators — alliance-level A/B rankings (e.g. SVS Preparation:
+# Alliance Power ÷ Preparation Stage points). See calculator/alliance_ranking.py.
+# ------------------------------------------------------------------
+
+@bp.route("/state-calculator/<calc_id>")
+def state_calculator_view(calc_id):
+    calc = next((c for c in STATE_CALCULATORS if c["id"] == calc_id), None)
+    if calc is None:
+        return "Calculator not found", 404
+    datasets = alliance_ranking.list_alliance_datasets(store)
+    return render_template("state_calculator.html", calc=calc, datasets=datasets)
+
+
+def _int_arg(args, name):
+    try:
+        return int(args.get(name, ""))
+    except (TypeError, ValueError):
+        return None
+
+
+@bp.route("/api/state-calculator/alliances")
+def api_state_calculator_alliances():
+    session_id = request.args.get("session_id", "").strip()
+    protocol_id = _int_arg(request.args, "protocol_id")
+    if not session_id or protocol_id is None:
+        return jsonify({"error": "session_id and protocol_id are required"}), 400
+
+    dataset = store.load_dataset(session_id, protocol_id)
+    if dataset is None:
+        return jsonify({"error": "Dataset not found"}), 404
+
+    alliances = alliance_ranking.enrich_alliances(dataset, AllianceCache())
+    return jsonify({
+        "protocol_name": dataset.protocol_name,
+        "captured_at": dataset.captured_at,
+        "alliances": alliances,
+    })
+
+
+@bp.route("/api/state-calculator/score")
+def api_state_calculator_score():
+    args = request.args
+    power = store.load_dataset(args.get("power_session", "").strip(), _int_arg(args, "power_protocol"))
+    points = store.load_dataset(args.get("points_session", "").strip(), _int_arg(args, "points_protocol"))
+    if power is None or points is None:
+        return jsonify({"error": "One or both captures could not be loaded."}), 404
+
+    include_raw = args.get("include", "").strip()
+    try:
+        include_ids = {int(x) for x in include_raw.split(",") if x} if include_raw else None
+    except ValueError:
+        return jsonify({"error": "bad include list"}), 400
+
+    rows = alliance_ranking.compute_scores(power, points, AllianceCache(), include_ids)
+    return jsonify({
+        "power_protocol_name": power.protocol_name,
+        "points_protocol_name": points.protocol_name,
+        "rows": rows,
+    })
 
 
 def _normalize_name(name: str) -> str:

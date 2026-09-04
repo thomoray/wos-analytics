@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ calc.name }} — WOS Analytics{% endblock %}
+
+{% block content %}
+<a href="/calculators" style="font-size:.8rem;">&larr; All calculators</a>
+<h1 style="margin-top:.35rem;">{{ calc.name }}</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1.25rem;">{{ calc.description }}</p>
+
+{% if not datasets %}
+<div class="card">
+  <p class="text-muted">No Alliance-scoped captures yet. Run a capture with an alliance ranking
+  screen open (e.g. the Leaderboard's Alliance Power tab) from the <a href="/">Dashboard</a> first.</p>
+</div>
+{% else %}
+
+<div class="card">
+  <h2>1. Alliance Power capture</h2>
+  <div class="form-row cols-2">
+    <div>
+      <label for="power-select">Capture</label>
+      <select id="power-select" onchange="loadAlliances()">
+        <option value="">— select a capture —</option>
+        {% for d in datasets %}
+        <option value="{{ d.session_id }}::{{ d.protocol_id }}">
+          {{ d.session_id }} — {{ d.protocol_name }} ({{ d.protocol_id }}) · {{ d.record_count }} alliances
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="step-alliances" style="display:none;">
+  <div class="flex" style="justify-content:space-between; margin-bottom:.5rem; flex-wrap:wrap; gap:.5rem;">
+    <h2 style="margin-bottom:0;">2. Confirm alliances to include</h2>
+    <span class="text-muted" style="font-size:.8rem;">
+      <a href="#" onclick="setAllIncluded(true); return false;">select all</a> ·
+      <a href="#" onclick="setAllIncluded(false); return false;">select none</a> ·
+      <span id="alliance-count"></span>
+    </span>
+  </div>
+  <table id="alliance-table">
+    <thead>
+      <tr><th style="width:2.5rem;"></th><th>Alliance</th><th>Tag</th><th class="text-right">Power</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="card" id="step-points" style="display:none;">
+  <h2>3. Preparation Stage points capture</h2>
+  <div class="form-row cols-2">
+    <div>
+      <label for="points-select">Capture</label>
+      <select id="points-select">
+        <option value="">— select a capture —</option>
+        {% for d in datasets %}
+        <option value="{{ d.session_id }}::{{ d.protocol_id }}">
+          {{ d.session_id }} — {{ d.protocol_name }} ({{ d.protocol_id }}) · {{ d.record_count }} alliances
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary mt-2" onclick="calculateScore()">Calculate score</button>
+  <p class="text-muted mt-1" style="font-size:.8rem;">
+    Re-run this any time with a fresher Preparation Stage capture — the score recalculates
+    against whichever alliances are still checked above.
+  </p>
+</div>
+
+<div class="card" id="score-card" style="display:none;">
+  <div class="flex" style="justify-content:space-between; margin-bottom:.75rem;">
+    <h2 id="score-subtitle" style="margin-bottom:0;"></h2>
+    <span class="text-muted" style="font-size:.8rem;" id="score-count"></span>
+  </div>
+  <table id="score-table">
+    <thead>
+      <tr>
+        <th style="width:3rem;">#</th>
+        <th>Alliance</th>
+        <th>Tag</th>
+        <th class="text-right">Power</th>
+        <th class="text-right">Prep Points</th>
+        <th class="text-right" style="color:var(--accent-text);">Score × 1000</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fmt(n) { return n || n === 0 ? Number(n).toLocaleString() : '—'; }
+
+function loadAlliances() {
+  const val = document.getElementById('power-select').value;
+  if (!val) return;
+  const [session_id, protocol_id] = val.split('::');
+  fetch(`/api/state-calculator/alliances?session_id=${encodeURIComponent(session_id)}&protocol_id=${protocol_id}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { alert(data.error); return; }
+      renderAllianceTable(data.alliances);
+      document.getElementById('step-alliances').style.display = 'block';
+      document.getElementById('step-points').style.display = 'block';
+      document.getElementById('score-card').style.display = 'none';
+    });
+}
+
+function renderAllianceTable(alliances) {
+  const tbody = document.querySelector('#alliance-table tbody');
+  tbody.innerHTML = '';
+  alliances.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="checkbox" class="include-cb" data-id="${a.alliance_id}" checked></td>
+      <td>${a.name || '—'}</td>
+      <td class="mono text-muted">${a.tag || '—'}</td>
+      <td class="text-right mono">${fmt(a.power)}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('alliance-count').textContent = alliances.length + ' alliances';
+}
+
+function setAllIncluded(v) {
+  document.querySelectorAll('.include-cb').forEach(cb => { cb.checked = v; });
+}
+
+function calculateScore() {
+  const powerVal = document.getElementById('power-select').value;
+  const pointsVal = document.getElementById('points-select').value;
+  if (!powerVal || !pointsVal) { alert('Select both captures first.'); return; }
+  const [power_session, power_protocol] = powerVal.split('::');
+  const [points_session, points_protocol] = pointsVal.split('::');
+  const include = Array.from(document.querySelectorAll('.include-cb:checked'))
+    .map(cb => cb.dataset.id).join(',');
+
+  const params = new URLSearchParams({ power_session, power_protocol, points_session, points_protocol, include });
+  fetch('/api/state-calculator/score?' + params)
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { alert(data.error); return; }
+      renderScoreTable(data);
+    });
+}
+
+function renderScoreTable(data) {
+  document.getElementById('score-card').style.display = 'block';
+  document.getElementById('score-subtitle').textContent =
+    `${data.power_protocol_name} ÷ ${data.points_protocol_name}`;
+  document.getElementById('score-count').textContent = data.rows.length + ' alliances';
+  const tbody = document.querySelector('#score-table tbody');
+  tbody.innerHTML = '';
+  data.rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const scored = r.score !== null && r.score !== undefined;
+    tr.innerHTML = `
+      <td class="text-muted">${scored ? r.rank : '—'}</td>
+      <td>${r.name || '—'}</td>
+      <td class="mono text-muted">${r.tag || '—'}</td>
+      <td class="text-right mono">${fmt(r.power)}</td>
+      <td class="text-right mono">${fmt(r.points)}</td>
+      <td class="text-right mono" style="font-weight:600; color:${scored ? 'var(--accent-text)' : 'var(--text-muted)'};">
+        ${scored ? r.score.toFixed(2) : '—'}
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+{% endblock %}
