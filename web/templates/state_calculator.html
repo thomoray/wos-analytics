@@ -34,17 +34,22 @@
   <div class="flex" style="justify-content:space-between; margin-bottom:.5rem; flex-wrap:wrap; gap:.5rem;">
     <h2 style="margin-bottom:0;">2. Confirm alliances to include</h2>
     <span class="text-muted" style="font-size:.8rem;">
-      <a href="#" onclick="setAllIncluded(true); return false;">select all</a> ·
-      <a href="#" onclick="setAllIncluded(false); return false;">select none</a> ·
-      <span id="alliance-count"></span>
+      <span id="alliance-count"></span> ·
+      <a href="#" id="alliance-toggle-link" onclick="toggleAllianceList(); return false;">Show list</a>
     </span>
   </div>
-  <table id="alliance-table">
-    <thead>
-      <tr><th style="width:2.5rem;"></th><th>Alliance</th><th>Tag</th><th class="text-right">Power</th></tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+  <div id="alliance-list-wrap" style="display:none;">
+    <div style="margin-bottom:.5rem; font-size:.8rem;">
+      <a href="#" onclick="setAllIncluded(true); return false;">select all</a> ·
+      <a href="#" onclick="setAllIncluded(false); return false;">select none</a>
+    </div>
+    <table id="alliance-table">
+      <thead>
+        <tr><th style="width:2.5rem;"></th><th>Alliance</th><th>Tag</th><th class="text-right">Power</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
 </div>
 
 <div class="card" id="step-points" style="display:none;">
@@ -122,12 +127,35 @@ function renderAllianceTable(alliances) {
       <td class="text-right mono">${fmt(a.power)}</td>`;
     tbody.appendChild(tr);
   });
-  document.getElementById('alliance-count').textContent = alliances.length + ' alliances';
+  // Collapsed by default — with everything checked to start, there's nothing
+  // to review unless you want to exclude an alliance.
+  document.getElementById('alliance-list-wrap').style.display = 'none';
+  document.getElementById('alliance-toggle-link').textContent = 'Show list';
+  updateAllianceCount();
+}
+
+function toggleAllianceList() {
+  const wrap = document.getElementById('alliance-list-wrap');
+  const show = wrap.style.display === 'none';
+  wrap.style.display = show ? 'block' : 'none';
+  document.getElementById('alliance-toggle-link').textContent = show ? 'Hide list' : 'Show list';
+}
+
+function updateAllianceCount() {
+  const all = document.querySelectorAll('.include-cb');
+  const checked = document.querySelectorAll('.include-cb:checked');
+  document.getElementById('alliance-count').textContent =
+    `${checked.length} of ${all.length} alliances included`;
 }
 
 function setAllIncluded(v) {
   document.querySelectorAll('.include-cb').forEach(cb => { cb.checked = v; });
+  updateAllianceCount();
 }
+
+document.querySelector('#alliance-table tbody')?.addEventListener('change', e => {
+  if (e.target.classList.contains('include-cb')) updateAllianceCount();
+});
 
 function calculateScore() {
   const powerVal = document.getElementById('power-select').value;
