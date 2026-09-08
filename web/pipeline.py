@@ -16,7 +16,15 @@ from protocol.registry import registry
 from protocol.known.event_schedule import decode_event_schedule
 from protocol.known.state_info import decode_states
 from protocol.known.chief_profile import decode_chiefs
+from protocol.known.alliance_roster import decode_rosters
+from protocol.known.hero_lineup import decode_lineups
+from protocol.known.canyon_clash import decode_canyon_clash
+from protocol.known.alliance_mobilization import decode_alliance_mobilization
+from protocol.known.svs import decode_svs
+from protocol.known.arena import decode_arena
+from protocol.known.profile_lookup import decode_profile_names, WIRE_PROTOCOL_ID as WIRE_PROTOCOL_ID_1023
 from storage import directories
+from storage import battle_history
 from storage.snapshot import LatestCategory, SessionMeta, SnapshotStore, record_to_dict
 from storage.player_cache import PlayerCache
 from storage.alliance_cache import AllianceCache
@@ -49,12 +57,147 @@ def _handle_chiefs(frames, session_id) -> int:
     return len(chiefs)
 
 
+def _handle_rosters(frames, session_id) -> int:
+    rosters = decode_rosters(frames)
+    if rosters:
+        directories.merge_rosters(rosters)
+    return len(rosters)
+
+
+def _handle_lineups(frames, session_id) -> int:
+    lineups = decode_lineups(frames)
+    if lineups:
+        directories.merge_lineups(lineups)
+    return len(lineups)
+
+
+def _day(ts: float | None) -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime(ts or time.time()))
+
+
+def _handle_canyon_clash(frames, session_id) -> int:
+    overview = decode_canyon_clash(frames)
+    if not overview:
+        return 0
+    store.save_canyon_clash(session_id, overview)
+
+    # Log to battle history once the result is in (final points present).
+    scored = [t for t in overview.get("participants", []) if t.get("points") is not None]
+    if scored:
+        merit = overview.get("merit_ranking") or []
+        day = _day(merit[0].get("updated_at") if merit else None)
+        you = next((t for t in scored if t.get("is_you")), None)
+        battle_history.record_battle(
+            f"canyon-clash-{day}", "Canyon Clash", f"Canyon Clash — {day}",
+            {
+                "your_final_rank": overview.get("your_final_rank"),
+                "your_points": you.get("points") if you else None,
+                "your_personal_merit": overview.get("your_personal_merit"),
+                "teams": [
+                    {"alliance_rid": t.get("alliance_rid"), "state": t.get("state"),
+                     "points": t.get("points"), "is_you": t.get("is_you")}
+                    for t in sorted(scored, key=lambda t: -(t.get("points") or 0))
+                ],
+            },
+        )
+    return 1
+
+
+def _handle_profile_names(frames, session_id) -> int:
+    records = decode_profile_names(frames)
+    if records:
+        cache.upsert(records, WIRE_PROTOCOL_ID_1023)
+    return len(records)
+
+
+def _handle_alliance_mobilization(frames, session_id) -> int:
+    data = decode_alliance_mobilization(frames)
+    if not data:
+        return 0
+    store.save_alliance_mobilization(session_id, data)
+
+    day = _day(None)
+    yours = next((a for a in data["alliance_ranking"]
+                  if a.get("rank") == data.get("your_alliance_rank")), None)
+    battle_history.record_battle(
+        f"alliance-mobilization-{day}", "Alliance Mobilization",
+        f"Alliance Mobilization — {day}",
+        {
+            "your_alliance_rank": data.get("your_alliance_rank"),
+            "your_alliance_points": yours.get("points") if yours else None,
+            "your_personal_rank": data.get("your_personal_rank"),
+            "top_alliances": [
+                {"rank": a["rank"], "name": a.get("name"), "tag": a.get("tag"),
+                 "state": a.get("state"), "points": a.get("points")}
+                for a in data["alliance_ranking"][:5]
+            ],
+        },
+    )
+    return len(data["alliance_ranking"])
+
+
+def _handle_arena(frames, session_id) -> int:
+    data = decode_arena(frames)
+    if data:
+        store.save_arena(session_id, data)
+    return len(data["ranking"]) if data else 0
+
+
+def _handle_svs(frames, session_id) -> int:
+    data = decode_svs(frames)
+    if not data:
+        return 0
+    # Merge onto the existing snapshot — a prep-ranking capture has no matchup
+    # push and vice versa; neither should wipe the other.
+    merged = {**(store.load_svs() or {}), **data}
+    store.save_svs(session_id, merged)
+    data = merged
+
+    # Persist the alliance-view prep ranking as an Alliance dataset so the SVS
+    # Preparation Calculator can join it against Alliance Power.
+    if data.get("prep_alliance_ranking"):
+        from protocol.known.base import PlayerRecord
+        recs = [
+            PlayerRecord(player_id=a["alliance_rid"],
+                         player_name=alliance_cache.get_name(a["alliance_rid"]) or "",
+                         value=a["points"] or 0, rank=a["rank"])
+            for a in data["prep_alliance_ranking"]
+        ]
+        store.save_dataset(session_id, 1304106, "SVS Preparation — Alliance Points",
+                           "prep_points", recs)
+
+    if data.get("your_state") and data.get("opponent_state"):
+        phases = data.get("phases") or {}
+        day = _day(phases.get("battle_start"))
+        opp = data.get("states", {}).get(str(data["opponent_state"]), {})
+        summary = {
+            "your_state": data["your_state"],
+            "opponent_state": data["opponent_state"],
+            "opponent_name": opp.get("name") or "",
+            "opponent_president": opp.get("president") or "",
+            "phases": phases,
+        }
+        if data.get("your_alliance_prep"):
+            summary["your_alliance_prep"] = data["your_alliance_prep"]
+        battle_history.record_battle(
+            f"svs-{day}", "SVS",
+            f"SVS — State {data['your_state']} vs {data['opponent_state']}", summary)
+    return 1
+
+
 # Non-ranking protocols: decode → accumulate into their own file. Each returns a
 # count that lands in the process_capture() summary under its key.
 NON_RANKING_HANDLERS = [
     ("event_activities", _handle_event_schedule),
     ("states_seen", _handle_states),
     ("chiefs_seen", _handle_chiefs),
+    ("rosters_seen", _handle_rosters),
+    ("lineups_seen", _handle_lineups),
+    ("profile_names", _handle_profile_names),
+    ("canyon_clash_seen", _handle_canyon_clash),
+    ("alliance_mobilization_seen", _handle_alliance_mobilization),
+    ("svs_seen", _handle_svs),
+    ("arena_seen", _handle_arena),
 ]
 
 

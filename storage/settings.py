@@ -13,6 +13,7 @@ _DEFAULTS = {
     "adb_path": config.ADB_PATH,
     "adb_serial": "",   # specific device serial to capture from ("" = auto-detect)
     "player_name": "",  # your in-game display name, used to resolve "current score" in calculators
+    "alliance_rid": 0,  # your alliance's rid, used to identify "you" among Canyon Clash's teams
 }
 
 _settings: dict = {}

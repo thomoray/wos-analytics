@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Defensive Lineups — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Arena Defensive Lineups</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Scouted defensive hero lineups (protocol 8457), captured by viewing a player's
+  Defensive Lineup on the Arena board. Hero names come from
+  <code>research/heroes.json</code>. Gear/star grades aren't fully decoded yet.
+</p>
+
+{% if unnamed_ids %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <h2>Unknown hero ids</h2>
+  <p class="text-muted" style="font-size:.8rem;">Scouted but not in the hero data — name them here (a new hero not yet added to <code>research/heroes.json</code>).</p>
+  <table>
+    <tbody>
+      {% for hid in unnamed_ids %}
+      <tr>
+        <td class="mono">{{ hid }}</td>
+        <td>
+          <form method="post" action="/lineups/hero-name" style="display:flex; gap:.5rem;">
+            <input type="hidden" name="hero_id" value="{{ hid }}">
+            <input type="text" name="name" placeholder="hero name" style="max-width:220px;">
+            <button type="submit" class="btn btn-sm">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if not rows %}
+<div class="card"><p class="text-muted">No lineups scouted yet. On the Arena board, tap a player then Defensive Lineup while capturing.</p></div>
+{% else %}
+{% for r in rows %}
+<div class="card" style="margin-bottom:1rem;">
+  <div class="flex" style="justify-content:space-between; flex-wrap:wrap; gap:.5rem;">
+    <h2 style="margin-bottom:0;">{{ r.player_name or ('rid ' ~ r.player_id) }}</h2>
+    <span class="text-muted" style="font-size:.75rem;">scouted {{ r.captured_at | int | timestamp_to_str }}</span>
+  </div>
+  <table style="margin-top:.5rem;">
+    <thead><tr><th>Slot</th><th>Hero</th><th class="mono">id</th><th class="text-right">Level</th><th>Skills</th><th>Gear (set · levels)</th></tr></thead>
+    <tbody>
+      {% for h in r.heroes %}
+      <tr>
+        <td class="mono">{{ h.slot }}</td>
+        <td>{{ h.hero_name or '—' }}</td>
+        <td class="mono text-muted" style="font-size:.8rem;">{{ h.hero_id }}</td>
+        <td class="text-right mono">{{ h.level }}</td>
+        <td class="mono text-muted" style="font-size:.8rem;">
+          {% for s in h.skills %}L{{ s.level }}{% if not loop.last %} · {% endif %}{% endfor %}
+        </td>
+        <td class="mono text-muted" style="font-size:.8rem;">
+          {% if h.gear %}
+          set {{ h.gear[0].gear_set if h.gear[0].gear_set is not none else '?' }} ·
+          {% for g in h.gear %}Lv{{ g.level }}{% if not loop.last %}/{% endif %}{% endfor %}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

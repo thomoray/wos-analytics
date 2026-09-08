@@ -9,8 +9,9 @@ STATE_CALCULATORS = [
         "id": "svs-preparation",
         "name": "SVS Preparation Calculator",
         "description": (
-            "Ranks alliances by Alliance Power relative to State of Power's "
-            "Preparation stage points: (Alliance Power ÷ Preparation Points) × 1000."
+            "Ranks alliances by Preparation stage points relative to Alliance "
+            "Power: (Preparation Points ÷ Alliance Power) × 1000. Higher = "
+            "scoring more than their power suggests."
         ),
     },
 ]

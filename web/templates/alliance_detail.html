@@ -55,4 +55,28 @@
   <p style="white-space:pre-wrap; font-size:.9rem;">{{ entry.description }}</p>
 </div>
 {% endif %}
+
+<div class="card">
+  <div class="flex" style="justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.5rem;">
+    <h2 style="margin-bottom:0;">Members {% if members %}<span class="text-muted" style="font-weight:400; font-size:.85rem;">({{ members | length }})</span>{% endif %}</h2>
+    {% if roster_captured_at %}<span class="text-muted" style="font-size:.75rem;">roster captured {{ roster_captured_at | int | timestamp_to_str }}</span>{% endif %}
+  </div>
+  {% if not members %}
+  <p class="text-muted" style="margin-top:.5rem;">No roster captured. Open this alliance's member list in-game while capturing
+    (protocol 5123), then the members show here with names resolved from the profile cache.</p>
+  {% else %}
+  <table style="margin-top:.5rem;">
+    <thead><tr><th style="width:3rem;">Rank</th><th>Chief</th><th class="mono">rid</th></tr></thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td class="mono">R{{ m.rank }}</td>
+        <td>{{ m.name or '—' }}</td>
+        <td class="mono text-muted" style="font-size:.8rem;">{{ m.rid }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
 {% endblock %}

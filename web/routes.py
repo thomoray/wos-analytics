@@ -12,6 +12,7 @@ import config
 from capture.adb_capture import ADBCapture
 from capture import session as capture_session
 from storage import directories
+from storage import battle_history
 from storage import settings as app_settings
 from calculator.metrics import MetricsCalculator
 from calculator.event_data import EVENT_CALCULATORS
@@ -280,11 +281,24 @@ def alliance_detail(alliance_id):
     leader_rid = entry.get("leader_rid")
     leader_cached_name = player_cache.get_name(leader_rid) if leader_rid else None
 
+    roster = directories.load_roster(alliance_id)
+    members = []
+    if roster:
+        for m in roster["members"]:
+            members.append({
+                "rid": m["rid"],
+                "rank": m.get("rank", 0),
+                "name": player_cache.get_name(m["rid"]) or "",
+            })
+        members.sort(key=lambda m: (-m["rank"], m["name"].lower() or "~", m["rid"]))
+
     return render_template(
         "alliance_detail.html",
         entry=entry,
         alliance_id=alliance_id,
         leader_cached_name=leader_cached_name,
+        members=members,
+        roster_captured_at=roster["captured_at"] if roster else None,
     )
 
 
@@ -379,6 +393,140 @@ def chiefs():
     rows = directories.load_chiefs()
     rows.sort(key=lambda r: -(r.get("power") or 0))
     return render_template("chiefs.html", rows=rows, power_slots=POWER_SLOTS)
+
+
+# ------------------------------------------------------------------
+# Canyon Clash — live bracket snapshot from protocol 15937. Latest-only,
+# like the Events calendar: each capture replaces data/canyon_clash.json.
+# ------------------------------------------------------------------
+
+@bp.route("/svs")
+def svs():
+    data = store.load_svs()
+    if data:
+        data["your_alliance_rid"] = app_settings.get("alliance_rid") or 0
+        if data.get("prep_ranking"):
+            pc = PlayerCache()
+            for r in data["prep_ranking"]:
+                r["player_name"] = pc.get_name(r["player_id"]) or ""
+        if data.get("prep_alliance_ranking"):
+            ac = AllianceCache()
+            for r in data["prep_alliance_ranking"]:
+                e = ac.get(r["alliance_rid"])
+                r["name"] = (e or {}).get("alliance_name") or ""
+                r["tag"] = (e or {}).get("tag") or ""
+    return render_template("svs.html", data=data)
+
+
+@bp.route("/arena")
+def arena():
+    data = store.load_arena()
+    if data:
+        pc = PlayerCache()
+        for r in data["ranking"]:
+            r["player_name"] = pc.get_name(r["player_id"]) or ""
+    return render_template("arena.html", data=data)
+
+
+@bp.route("/lineups")
+def lineups():
+    from protocol.known.hero_lineup import load_hero_names
+
+    pc = PlayerCache()
+    hero_names = load_hero_names()
+    rows = sorted(directories.load_lineups(), key=lambda r: r.get("captured_at", 0), reverse=True)
+    for r in rows:
+        r["player_name"] = pc.get_name(r["player_id"]) or ""
+        for h in r["heroes"]:
+            h["hero_name"] = hero_names.get(h["hero_id"], "")
+    # Only offer the name editor for hero ids we've scouted but can't name
+    # (research/heroes.json is the source for everything else) — normally empty.
+    unnamed = sorted({h["hero_id"] for r in rows for h in r["heroes"]}
+                     - set(hero_names))
+    return render_template("lineups.html", rows=rows, unnamed_ids=unnamed)
+
+
+@bp.route("/lineups/hero-name", methods=["POST"])
+def lineups_hero_name():
+    from protocol.known.hero_lineup import set_hero_name
+
+    try:
+        hero_id = int(request.form["hero_id"])
+    except (KeyError, ValueError):
+        return "bad hero_id", 400
+    set_hero_name(hero_id, request.form.get("name", "").strip())
+    return redirect(url_for("main.lineups"))
+
+
+# ------------------------------------------------------------------
+# Battle history — accumulating archive of event battles (SVS, Canyon
+# Clash, Alliance Mobilization) with editable per-battle intel notes.
+# ------------------------------------------------------------------
+
+@bp.route("/battles")
+def battles():
+    return render_template("battles.html", battles=battle_history.load_battles())
+
+
+@bp.route("/battles/<battle_id>", methods=["GET", "POST"])
+def battle_detail(battle_id):
+    if request.method == "POST":
+        if not battle_history.set_notes(battle_id, request.form.get("notes", "").strip()):
+            return "Battle not found", 404
+        return redirect(url_for("main.battle_detail", battle_id=battle_id))
+    battle = battle_history.get_battle(battle_id)
+    if battle is None:
+        return "Battle not found", 404
+    return render_template("battle_detail.html", b=battle)
+
+
+@bp.route("/alliance-mobilization")
+def alliance_mobilization():
+    data = store.load_alliance_mobilization()
+    if data:
+        data["your_alliance_rid"] = app_settings.get("alliance_rid") or 0
+        alliance_cache = AllianceCache()
+        player_cache = PlayerCache()
+        for row in data.get("alliance_ranking", []):
+            if not row.get("name"):
+                entry = alliance_cache.get(row["alliance_rid"]) if row.get("alliance_rid") else None
+                row["name"] = (entry or {}).get("alliance_name") or ""
+                row["tag"] = row.get("tag") or (entry or {}).get("tag") or ""
+        for row in data.get("personal_ranking", []):
+            row["player_name"] = player_cache.get_name(row["player_id"]) or ""
+    return render_template("alliance_mobilization.html", data=data)
+
+
+@bp.route("/canyon-clash")
+def canyon_clash():
+    data = store.load_canyon_clash()
+    if data:
+        alliance_cache = AllianceCache()
+
+        def _label(team):
+            rid = team.get("alliance_rid")
+            entry = alliance_cache.get(rid) if rid else None
+            team["alliance_name"] = (entry or {}).get("alliance_name") or ""
+            team["alliance_tag"] = (entry or {}).get("tag") or ""
+
+        for group in ("participants", "combatants"):
+            for team in data.get(group, []):
+                _label(team)
+        for legion in data.get("legions", []):
+            _label(legion)
+
+        merit = data.get("merit_ranking", [])
+        if merit:
+            player_cache = PlayerCache()
+            for row in merit:
+                _label(row)
+                row["player_name"] = player_cache.get_name(row["player_id"]) or ""
+
+    stat_keys = sorted(
+        {k for legion in (data or {}).get("legions", []) for k in legion["stats"]},
+        key=int,
+    )
+    return render_template("canyon_clash.html", data=data, stat_keys=stat_keys)
 
 
 # ------------------------------------------------------------------
@@ -750,6 +898,12 @@ def settings():
             updates["adb_serial"] = request.form.get("adb_serial", "").strip()
         if "player_name" in request.form:
             updates["player_name"] = request.form.get("player_name", "").strip()
+        if "alliance_rid" in request.form:
+            raw = request.form.get("alliance_rid", "").strip()
+            try:
+                updates["alliance_rid"] = int(raw) if raw else 0
+            except ValueError:
+                return "Invalid alliance rid", 400
         if updates:
             app_settings.save(updates)
         saved = True

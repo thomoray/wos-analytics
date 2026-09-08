@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Canyon Clash — WOS Analytics{% endblock %}
+
+{% macro team_table(teams) %}
+<table>
+  <thead>
+    <tr><th>Slot</th><th>Team</th><th>State</th><th class="text-right">Count</th><th class="text-right">Power</th><th class="text-right">Points</th></tr>
+  </thead>
+  <tbody>
+    {% for t in teams %}
+    <tr>
+      <td class="mono">{{ t.slot }}</td>
+      <td>
+        {% if t.is_you %}You
+        {% elif t.alliance_name %}{{ t.alliance_name }}{% if t.alliance_tag %} [{{ t.alliance_tag }}]{% endif %}
+        {% elif t.alliance_rid %}rid {{ t.alliance_rid }}
+        {% else %}???{% endif %}
+      </td>
+      <td class="mono text-muted">{{ t.state or '—' }}</td>
+      <td class="text-right mono">{{ t.count if t.count is not none else '—' }}</td>
+      <td class="text-right mono">{{ '{:,}'.format(t.power) if t.power is not none else '—' }}</td>
+      <td class="text-right mono">{{ '{:,}'.format(t.points) if t.points is not none else '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% block content %}
+<h1>Canyon Clash</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Live bracket snapshot from the Canyon Clash tab (protocol 15937). This is a
+  <strong>latest-only</strong> snapshot — it's whatever the bracket looked like
+  during your most recent capture, not an accumulated history. "You" is
+  identified via your Alliance rid under <a href="/settings">Settings</a> —
+  set that once and it stays accurate even after opponents' names resolve.
+  The other slots aren't necessarily foreign alliances — a state can seat more
+  than one of its own Legions in the same bracket.
+</p>
+
+{% if not data %}
+<div class="card">
+  <p class="text-muted">No Canyon Clash data captured yet. Open the Canyon Clash tab in-game, then capture.</p>
+</div>
+{% else %}
+<div class="card" style="margin-bottom:1rem;">
+  <div class="flex" style="justify-content:space-between; flex-wrap:wrap; gap:.5rem;">
+    <span>Your state: <strong class="mono">{{ data.your_state or '—' }}</strong> ·
+      alliance rid: <strong class="mono">{{ data.your_alliance_rid or '—' }}</strong></span>
+    <span class="text-muted" style="font-size:.8rem;">
+      captured {{ data.captured_at | int | timestamp_to_str }} ({{ data.session_id }})
+    </span>
+  </div>
+  {% if data.your_final_rank %}
+  <div style="margin-top:.5rem;">
+    Final rank: <strong class="mono">#{{ data.your_final_rank }}</strong> ·
+    Your Personal Merit: <strong class="mono">{{ '{:,}'.format(data.your_personal_merit) if data.your_personal_merit is not none else '—' }}</strong>
+  </div>
+  {% endif %}
+</div>
+
+{% if data.legions %}
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Legion performance</h2>
+  <p class="text-muted" style="font-size:.8rem; margin-bottom:.75rem;">
+    Per-legion breakdown from the "Best Legion" results screen (protocol 15941).
+    Points, participants and occupied-building count are confirmed (★ = holds the
+    central Frozen Citadel). The numbered <code>stat</code> columns are extra
+    per-legion values whose meaning isn't identified yet.
+  </p>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Legion</th>
+        <th class="text-right">Points</th>
+        <th class="text-right">Participants</th>
+        <th class="text-right">Buildings</th>
+        {% for k in stat_keys %}<th class="text-right">stat {{ k }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in data.legions %}
+      <tr {% if l.is_you %}style="font-weight:600; background:var(--bg-subtle);"{% endif %}>
+        <td class="mono">{{ loop.index }}</td>
+        <td>
+          {% if l.is_you %}You — {% endif %}
+          {%- if l.alliance_name %}{{ l.alliance_name }}{% if l.alliance_tag %} [{{ l.alliance_tag }}]{% endif %}
+          {%- elif l.alliance_rid %}rid {{ l.alliance_rid }}{% else %}—{% endif %}
+        </td>
+        <td class="text-right mono">{{ '{:,}'.format(l.points) if l.points is not none else '—' }}</td>
+        <td class="text-right mono">{{ l.participants if l.participants is not none else '—' }}</td>
+        <td class="text-right mono">{{ l.occupied_buildings }}{% if l.holds_citadel %} ★{% endif %}</td>
+        {% for k in stat_keys %}
+        <td class="text-right mono">{{ '{:,}'.format(l.stats[k]) if l.stats.get(k) is not none else '—' }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <h3 style="margin-top:1rem;">Building breakdown <span class="text-muted" style="font-weight:400; font-size:.8rem;">(approx — from the community tile map, ±1 tile)</span></h3>
+  <table>
+    <thead>
+      <tr><th>Legion</th><th class="text-right">Frozen Citadel</th><th class="text-right">Fortress</th><th class="text-right">Bastion</th><th class="text-right">Ruins</th><th class="text-right">Stronghold</th><th class="text-right">est. /min</th></tr>
+    </thead>
+    <tbody>
+      {% for l in data.legions %}{% set b = l.building_breakdown %}
+      <tr {% if l.is_you %}style="font-weight:600;"{% endif %}>
+        <td>{{ 'You' if l.is_you else (l.alliance_tag or l.alliance_rid) }}</td>
+        <td class="text-right mono">{{ b.frozen_citadel }}</td>
+        <td class="text-right mono">{{ b.fortress }}</td>
+        <td class="text-right mono">{{ b.bastion }}</td>
+        <td class="text-right mono">{{ b.ruins }}</td>
+        <td class="text-right mono">{{ b.stronghold }}</td>
+        <td class="text-right mono">+{{ '{:,}'.format(b.points_per_minute) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for l in data.legions %}
+  <p class="text-muted mono" style="font-size:.75rem; margin-top:.5rem;">
+    {{ 'You' if l.is_you else (l.alliance_tag or l.alliance_rid) }} tiles held:
+    {{ l.tiles_held | join(', ') }}
+  </p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Participants</h2>
+  {{ team_table(data.participants) }}
+</div>
+
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Combatants submitted</h2>
+  {{ team_table(data.combatants) }}
+</div>
+
+{% if data.merit_ranking %}
+<div class="card">
+  <h2>Personal Merit Ranking</h2>
+  <p class="text-muted" style="font-size:.8rem; margin-bottom:.75rem;">
+    Every combatant across all {{ data.merit_ranking | length }} rosters (protocol 15940),
+    ranked by Merit. Merit / Defeated Squads / Defeats / Assists are confirmed against the
+    in-game tooltips.
+  </p>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Chief</th><th>Alliance</th>
+        <th class="text-right">Merit</th>
+        <th class="text-right">Defeated Squads</th>
+        <th class="text-right">Defeats</th>
+        <th class="text-right">Assists</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in data.merit_ranking %}
+      <tr {% if r.is_you %}style="font-weight:600; background:var(--bg-subtle);"{% endif %}>
+        <td class="mono">{{ r.rank }}</td>
+        <td>{{ r.player_name or ('rid ' ~ r.player_id) }}</td>
+        <td class="text-muted">{{ r.alliance_tag or r.alliance_name or r.alliance_rid or '—' }}</td>
+        <td class="text-right mono">{{ '{:,}'.format(r.merit) if r.merit is not none else '—' }}</td>
+        <td class="text-right mono">{{ r.defeated_squads if r.defeated_squads is not none else '—' }}</td>
+        <td class="text-right mono">{{ r.defeats if r.defeats is not none else '—' }}</td>
+        <td class="text-right mono">{{ r.assists if r.assists is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

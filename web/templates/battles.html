@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Battle History — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Battle History</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Archive of event battles — SVS, Canyon Clash, Alliance Mobilization. Each
+  capture of a matchup or result adds to or updates a battle here. Open one to
+  see the details and add your own intel notes.
+</p>
+
+{% if not battles %}
+<div class="card"><p class="text-muted">No battles recorded yet. Capture an SVS matchup, or a Canyon Clash / Alliance Mobilization result.</p></div>
+{% else %}
+<div class="card">
+  <table>
+    <thead><tr><th>Battle</th><th>Event</th><th>Result</th><th class="text-right">Notes</th></tr></thead>
+    <tbody>
+      {% for b in battles %}
+      <tr>
+        <td><a href="/battles/{{ b.battle_id }}">{{ b.title }}</a></td>
+        <td class="text-muted">{{ b.event }}</td>
+        <td class="mono">
+          {% if b.event == 'SVS' %}#{{ b.your_state }} vs #{{ b.opponent_state }}
+          {% elif b.event == 'Canyon Clash' %}{{ ('rank #' ~ b.your_final_rank) if b.your_final_rank else '—' }}
+          {% elif b.event == 'Alliance Mobilization' %}{{ ('alliance #' ~ b.your_alliance_rank) if b.your_alliance_rank else '—' }}
+          {% endif %}
+        </td>
+        <td class="text-right">{{ '✎' if b.notes else '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

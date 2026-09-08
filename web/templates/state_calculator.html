@@ -178,7 +178,7 @@ function calculateScore() {
 function renderScoreTable(data) {
   document.getElementById('score-card').style.display = 'block';
   document.getElementById('score-subtitle').textContent =
-    `${data.power_protocol_name} ÷ ${data.points_protocol_name}`;
+    `${data.points_protocol_name} ÷ ${data.power_protocol_name}`;
   document.getElementById('score-count').textContent = data.rows.length + ' alliances';
   const tbody = document.querySelector('#score-table tbody');
   tbody.innerHTML = '';

@@ -21,6 +21,16 @@
         <input type="text" id="player-name" name="player_name" value="{{ settings.player_name }}" placeholder="e.g. Cookie">
       </div>
     </div>
+    <div class="form-row" style="max-width:400px; margin-top:.75rem;">
+      <div>
+        <label for="alliance-rid">Alliance rid</label>
+        <input type="text" id="alliance-rid" name="alliance_rid" value="{{ settings.alliance_rid or '' }}" placeholder="e.g. 1755000046">
+        <p class="text-muted" style="font-size:.8rem; margin-top:.25rem;">
+          Your alliance's rid — used to identify "You" among Canyon Clash's teams
+          once opponents are revealed and all teams carry a rid.
+        </p>
+      </div>
+    </div>
     <button type="submit" class="btn btn-primary mt-2">Save</button>
   </div>
 </form>

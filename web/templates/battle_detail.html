@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ b.title }} — WOS Analytics{% endblock %}
+
+{% block content %}
+<a href="/battles" style="font-size:.8rem;">&larr; Battle history</a>
+<h1 style="margin-top:.35rem;">{{ b.title }}</h1>
+<p class="text-muted" style="font-size:.8rem;">
+  {{ b.event }} · first seen {{ b.first_seen | int | timestamp_to_str }} ·
+  updated {{ b.updated_at | int | timestamp_to_str }}
+</p>
+
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Details</h2>
+  {% if b.event == 'SVS' %}
+  <p><strong>#{{ b.your_state }}</strong> vs <strong>#{{ b.opponent_state }}</strong>
+     {% if b.opponent_name %}({{ b.opponent_name }}){% endif %}
+     {% if b.opponent_president %} · President {{ b.opponent_president }}{% endif %}</p>
+  {% if b.phases %}
+  <table>
+    <tbody>
+      {% for label, key in [('Preparation starts','prep_start'),('Battle starts','battle_start'),('Battle ends','battle_end'),('Settlement','close')] %}
+      {% if b.phases.get(key) %}<tr><td>{{ label }}</td><td class="mono text-right">{{ b.phases[key] | int | timestamp_to_utc }}</td></tr>{% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% elif b.event == 'Canyon Clash' %}
+  <p>Your final rank: <strong>#{{ b.your_final_rank or '—' }}</strong> ·
+     points: <strong class="mono">{{ '{:,}'.format(b.your_points) if b.your_points is not none else '—' }}</strong> ·
+     your Personal Merit: <strong class="mono">{{ '{:,}'.format(b.your_personal_merit) if b.your_personal_merit is not none else '—' }}</strong></p>
+  <table>
+    <thead><tr><th>#</th><th>Team</th><th class="text-right">Points</th></tr></thead>
+    <tbody>
+      {% for t in b.teams %}
+      <tr {% if t.is_you %}style="font-weight:600;"{% endif %}>
+        <td class="mono">{{ loop.index }}</td>
+        <td>{{ 'You' if t.is_you else ('state #' ~ t.state if t.state else 'rid ' ~ t.alliance_rid) }}</td>
+        <td class="text-right mono">{{ '{:,}'.format(t.points) if t.points is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% elif b.event == 'Alliance Mobilization' %}
+  <p>Your alliance rank: <strong>#{{ b.your_alliance_rank or '—' }}</strong> ·
+     alliance points: <strong class="mono">{{ '{:,}'.format(b.your_alliance_points) if b.your_alliance_points is not none else '—' }}</strong> ·
+     your personal rank: <strong>#{{ b.your_personal_rank or '—' }}</strong></p>
+  <table>
+    <thead><tr><th>#</th><th>Alliance</th><th class="text-right">Points</th></tr></thead>
+    <tbody>
+      {% for a in b.top_alliances %}
+      <tr><td class="mono">{{ a.rank }}</td>
+        <td>{% if a.name %}{{ a.name }}{% if a.tag %} [{{ a.tag }}]{% endif %}{% else %}#{{ a.state }}{% endif %}</td>
+        <td class="text-right mono">{{ '{:,}'.format(a.points) if a.points is not none else '—' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Intel / notes</h2>
+  <form method="post">
+    <textarea name="notes" rows="12" style="width:100%; font-family:inherit; font-size:.9rem;"
+      placeholder="Opponent state analysis, top alliances, notable players, strategy...">{{ b.notes or '' }}</textarea>
+    <button type="submit" class="btn btn-primary mt-2">Save notes</button>
+  </form>
+</div>
+{% endblock %}

@@ -142,6 +142,54 @@ class SnapshotStore:
     def load_event_schedule(self) -> dict | None:
         return read_json(self.data_dir / "event_schedule.json", None)
 
+    def save_canyon_clash(self, session_id: str, overview: dict) -> dict:
+        """Latest-only snapshot of the Canyon Clash bracket (protocol 15937).
+        Returns the payload it wrote."""
+        payload = {
+            "session_id": session_id,
+            "captured_at": time.time(),
+            **overview,
+        }
+        write_json_atomic(self.data_dir / "canyon_clash.json", payload)
+        logger.info("Saved Canyon Clash overview: %s", session_id)
+        return payload
+
+    def load_canyon_clash(self) -> dict | None:
+        return read_json(self.data_dir / "canyon_clash.json", None)
+
+    def save_alliance_mobilization(self, session_id: str, data: dict) -> dict:
+        """Latest-only snapshot of the Alliance Mobilization Leaderboard
+        (protocols 10159/10160/10161)."""
+        payload = {"session_id": session_id, "captured_at": time.time(), **data}
+        write_json_atomic(self.data_dir / "alliance_mobilization.json", payload)
+        logger.info("Saved Alliance Mobilization leaderboard: %s", session_id)
+        return payload
+
+    def load_alliance_mobilization(self) -> dict | None:
+        return read_json(self.data_dir / "alliance_mobilization.json", None)
+
+    def save_svs(self, session_id: str, data: dict) -> dict:
+        """Latest-only snapshot of the SVS matchup + schedule (protocol 13052).
+        `data` may be a merge of prior snapshots, so session_id/captured_at are
+        written last to reflect this capture."""
+        payload = {**data, "session_id": session_id, "captured_at": time.time()}
+        write_json_atomic(self.data_dir / "svs.json", payload)
+        logger.info("Saved SVS match: %s", session_id)
+        return payload
+
+    def load_svs(self) -> dict | None:
+        return read_json(self.data_dir / "svs.json", None)
+
+    def save_arena(self, session_id: str, data: dict) -> dict:
+        """Latest-only snapshot of the Arena of Glory ranking (protocol 8451)."""
+        payload = {"session_id": session_id, "captured_at": time.time(), **data}
+        write_json_atomic(self.data_dir / "arena.json", payload)
+        logger.info("Saved Arena of Glory ranking: %s", session_id)
+        return payload
+
+    def load_arena(self) -> dict | None:
+        return read_json(self.data_dir / "arena.json", None)
+
     # ------------------------------------------------------------------
     # Write — merged "latest" state
     # ------------------------------------------------------------------

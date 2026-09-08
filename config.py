@@ -46,6 +46,12 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         decoder_class="protocol.known.profiles.ProfileDecoder",
     ),
     ProtocolConfig(
+        protocol_id=1023,
+        name="Profile Lookup",
+        value_field=None,  # name resolution only — decoded via protocol.known.profile_lookup
+        decoder_class=None,
+    ),
+    ProtocolConfig(
         protocol_id=1010,
         name="Chief Profile",
         value_field=None,  # decoded via protocol.known.chief_profile, merged into chiefs.json
@@ -72,6 +78,82 @@ KNOWN_PROTOCOLS: list[ProtocolConfig] = [
         value_field=None,  # decoded via protocol.known.state_info, merged into states.json
         decoder_class=None,
         event="World Map",
+    ),
+    ProtocolConfig(
+        protocol_id=15937,
+        name="Canyon Clash Overview",
+        value_field=None,  # not a ranking dataset — handled separately by the pipeline
+        decoder_class=None,  # decoded via protocol.known.canyon_clash, not the ranking loop
+        event="Canyon Clash",
+    ),
+    ProtocolConfig(
+        protocol_id=8451,
+        name="Arena of Glory Ranking",
+        value_field=None,  # decoded via protocol.known.arena
+        decoder_class=None,
+        event="Arena of Glory",
+    ),
+    ProtocolConfig(
+        protocol_id=8457,
+        name="Arena Defensive Lineup",
+        value_field=None,  # decoded via protocol.known.hero_lineup
+        decoder_class=None,
+        event="Arena of Glory",
+    ),
+    ProtocolConfig(
+        protocol_id=13052,
+        name="SVS Match",
+        value_field=None,  # matchup + schedule — decoded via protocol.known.svs
+        decoder_class=None,
+        event="SVS",
+    ),
+    ProtocolConfig(
+        # Synthetic id for the Alliance-view of the SVS prep ranking (wire
+        # protocol 13041, request tag 0 == 6). Decoded in protocol.known.svs and
+        # written as an Alliance dataset by the pipeline so the SVS Preparation
+        # Calculator can pick it up. player_id here is an alliance rid.
+        protocol_id=1304106,
+        name="SVS Preparation — Alliance Points",
+        value_field="prep_points",
+        decoder_class=None,
+        event="SVS",
+        entity_label="Alliance",
+        wire_protocol_id=13041,
+    ),
+    ProtocolConfig(
+        protocol_id=10159,
+        name="Alliance Mobilization — Alliance Ranking",
+        value_field=None,  # decoded via protocol.known.alliance_mobilization
+        decoder_class=None,
+        event="Alliance Mobilization",
+    ),
+    ProtocolConfig(
+        protocol_id=10160,
+        name="Alliance Mobilization — Personal Ranking",
+        value_field=None,
+        decoder_class=None,
+        event="Alliance Mobilization",
+    ),
+    ProtocolConfig(
+        protocol_id=10161,
+        name="Alliance Mobilization — My Standing",
+        value_field=None,
+        decoder_class=None,
+        event="Alliance Mobilization",
+    ),
+    ProtocolConfig(
+        protocol_id=15940,
+        name="Canyon Clash Merit Ranking",
+        value_field=None,  # full per-combatant merit list — decoded via protocol.known.canyon_clash
+        decoder_class=None,
+        event="Canyon Clash",
+    ),
+    ProtocolConfig(
+        protocol_id=15941,
+        name="Canyon Clash Legion Breakdown",
+        value_field=None,  # per-legion points/tiles — decoded via protocol.known.canyon_clash
+        decoder_class=None,
+        event="Canyon Clash",
     ),
     ProtocolConfig(
         # First RPC on connect. Request carries a session/auth token, account

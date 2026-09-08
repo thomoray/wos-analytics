@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}SVS — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>State vs State</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  The current SVS matchup + phase schedule (protocol 13052) and Preparation-phase
+  Personal Point Ranking (protocol 13041). <strong>Latest-only</strong> —
+  recapture the relevant screen. Fields merge, so a prep-ranking capture keeps
+  the matchup and vice versa.
+</p>
+
+{% if not data %}
+<div class="card"><p class="text-muted">No SVS data captured yet. Open the SVS event screen and capture.</p></div>
+{% else %}
+<p class="text-muted" style="font-size:.75rem; margin-bottom:1rem;">
+  last capture {{ data.captured_at | int | timestamp_to_str }} ({{ data.session_id }})
+</p>
+
+{% if data.your_state %}
+<div class="card" style="margin-bottom:1rem;">
+  <div style="display:flex; gap:2rem; align-items:center; flex-wrap:wrap;">
+    {% for role, st in [('You', data.your_state), ('Opponent', data.opponent_state)] %}
+    {% set info = data.states.get(st | string) %}
+    <div>
+      <div class="text-muted" style="font-size:.75rem;">{{ role }}</div>
+      <div style="font-size:1.4rem; font-weight:700;" class="mono">#{{ st }}</div>
+      {% if info %}
+      <div>{{ info.name or ('State ' ~ st) }}</div>
+      <div class="text-muted" style="font-size:.8rem;">President: {{ info.president or '—' }}</div>
+      {% endif %}
+    </div>
+    {% if role == 'You' %}<div style="font-size:1.5rem; font-weight:700;">vs</div>{% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if data.your_alliance_prep or data.your_prep_rank %}
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Your standing (Preparation)</h2>
+  {% if data.your_alliance_prep %}
+  Alliance prep points: <strong class="mono">{{ '{:,}'.format(data.your_alliance_prep.points) }}</strong>
+  {% if data.your_alliance_prep.rank %} · alliance rank <strong class="mono">#{{ data.your_alliance_prep.rank }}</strong>{% endif %}
+  {% endif %}
+  {% if data.your_prep_rank %} · your personal rank <strong class="mono">#{{ data.your_prep_rank }}</strong>{% endif %}
+</div>
+{% endif %}
+
+{% if data.prep_alliance_ranking %}
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Preparation — Alliance Point Ranking</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>#</th><th>Alliance</th><th class="text-right">State</th><th class="text-right">Alliance Points</th></tr></thead>
+    <tbody>
+      {% for r in data.prep_alliance_ranking %}
+      <tr {% if r.alliance_rid == data.your_alliance_rid or r.state == data.your_state %}style="background:var(--bg-subtle);"{% endif %}>
+        <td class="mono">{{ r.rank }}</td>
+        <td>{% if r.name %}{{ r.name }}{% if r.tag %} [{{ r.tag }}]{% endif %}{% else %}rid {{ r.alliance_rid }}{% endif %}</td>
+        <td class="text-right mono text-muted">{{ r.state }}</td>
+        <td class="text-right mono">{{ '{:,}'.format(r.points) if r.points is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+
+{% if data.prep_ranking %}
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Preparation — Personal Point Ranking</h2>
+  <p class="text-muted" style="font-size:.8rem;">Top {{ data.prep_ranking | length }}, cross-state.</p>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>#</th><th>Chief</th><th class="text-right">State</th><th class="text-right">Personal Points</th></tr></thead>
+    <tbody>
+      {% for r in data.prep_ranking %}
+      <tr {% if r.state == data.your_state %}style="background:var(--bg-subtle);"{% endif %}>
+        <td class="mono">{{ r.rank }}</td>
+        <td>{{ r.player_name or ('rid ' ~ r.player_id) }}</td>
+        <td class="text-right mono text-muted">{{ r.state }}</td>
+        <td class="text-right mono">{{ '{:,}'.format(r.points) if r.points is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+
+{% if data.phases %}
+<div class="card" style="margin-bottom:1rem;">
+  <h2>Schedule</h2>
+  <table>
+    <tbody>
+      {% for label, key in [('Preparation Phase starts', 'prep_start'), ('Battle starts', 'battle_start'), ('Battle ends', 'battle_end'), ('Settlement', 'close')] %}
+      {% if data.phases.get(key) %}
+      <tr><td>{{ label }}</td><td class="mono text-right">{{ data.phases[key] | int | timestamp_to_utc }}</td></tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if data.schedule %}
+<div class="card">
+  <h2>Raw schedule timestamps</h2>
+  <table>
+    <thead><tr><th>#</th><th class="text-right">Time (UTC)</th></tr></thead>
+    <tbody>
+      {% for t in data.schedule %}
+      <tr><td class="mono">{{ loop.index }}</td><td class="mono text-right">{{ t | int | timestamp_to_utc }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

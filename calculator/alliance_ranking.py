@@ -1,7 +1,7 @@
 """
 Alliance-level A/B ranking — join two Alliance-scoped protocol datasets by
-alliance id and score (A ÷ B) × 1000. Backs the State-category calculators
-(e.g. SVS Preparation: Alliance Power ÷ Preparation Stage points).
+alliance id and score (points ÷ power) × 1000. Backs the State-category
+calculators (e.g. SVS Preparation: prep stage points ÷ Alliance Power).
 
 Distinct from calculator/metrics.py's per-player A/B calculator only in scope
 (alliance id space) and in enriching rows with the alliance tag from
@@ -65,9 +65,11 @@ def enrich_alliances(dataset, cache: AllianceCache) -> list[dict]:
 def compute_scores(power_dataset, points_dataset, cache: AllianceCache, include_ids: set[int] | None = None) -> list[dict]:
     """[{alliance_id, name, tag, power, points, score, rank}] for alliances in
     `include_ids` (every alliance in power_dataset if None), joined against
-    points_dataset by alliance id. score = (power / points) × 1000, or None
-    when the alliance has no points record yet. Sorted by score desc, with
-    unscored alliances last (rank omitted for those, matching MetricsCalculator).
+    points_dataset by alliance id. score = (points / power) × 1000 — how much
+    an alliance scored per unit of power, so a higher score means they're
+    pulling more than their strength suggests. None when the alliance has no
+    points record yet. Sorted by score desc, unscored alliances last (rank
+    omitted for those, matching MetricsCalculator).
     """
     power_by_id = {r["player_id"]: r for r in power_dataset.records}
     points_by_id = {r["player_id"]: r for r in points_dataset.records}
@@ -82,7 +84,7 @@ def compute_scores(power_dataset, points_dataset, cache: AllianceCache, include_
         points_rec = points_by_id.get(aid)
         power = p["value"]
         points = points_rec["value"] if points_rec else None
-        score = (power / points) * 1000 if power and points else None
+        score = (points / power) * 1000 if power and points else None
         rows.append({
             "alliance_id": aid, "name": name, "tag": tag,
             "power": power, "points": points, "score": score,

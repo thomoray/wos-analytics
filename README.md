@@ -112,7 +112,8 @@ The game uses different protocol IDs for each event type. Built-in protocols:
 |-------------|------|
 | 5404 | Alliance Power Rankings |
 | 20479 | Labyrinth Rankings |
-| 1029 | Member Profiles |
+| 1029 | Member Profiles (your alliance) |
+| 1023 | Profile Lookup (players outside your alliance — name resolution) |
 
 For new events (SVS prep score, King of Icefield score, etc.):
 
@@ -160,6 +161,82 @@ you only need to scan new areas of the map going forward.
 
 ---
 
+## Canyon Clash
+
+The **Canyon Clash** page shows the last captured bracket snapshot (protocol 15937) —
+participant counts, combatants-submitted counts, and the other slots' power, per group of
+3. It's **latest-only** (`data/canyon_clash.json`), not accumulated: each capture replaces
+it with whatever the bracket looked like at capture time. "You" is identified via the
+**Alliance rid** field under Settings (set it once — it's how the app tells you apart from
+opponents even after their names resolve, since every team carries a rid once revealed).
+The other slots aren't necessarily foreign alliances — a state can seat more than one of
+its own Legions in the same bracket.
+
+After a battle the snapshot also carries the result: each team's final points and rank,
+your own Personal Merit score, a per-legion breakdown (protocol 15941 — points, participant
+count, the map tiles each legion holds at battle end, plus unlabelled stats), and the full
+**Personal Merit Ranking** (protocol 15940 — every combatant across all legions, with
+Merit / Defeated Squads / Defeats / Assists, all confirmed against the in-game tooltips).
+The "Point Details" building-type counts (Frozen Citadel / Fortress / Bastion / Ruins /
+Stronghold) are reconstructed from the tile list against the wostools community tile map —
+Citadel/Fortress/Bastion come out exact, the Ruins/Stronghold split is within ~1 tile.
+
+---
+
+## Battle History
+
+The **Battle History** page is an accumulating archive of event battles — SVS,
+Canyon Clash, Alliance Mobilization. Every capture of a matchup or a result adds
+to or updates a battle record (`data/battle_history.json`, one row per
+`{event}-{date}`). Open a battle for its details and a free-text **intel / notes**
+box — opponent-state analysis, top alliances, notable players — that's yours to
+edit and is never overwritten by a re-decode.
+
+---
+
+## SVS
+
+The **SVS** page shows the current State-vs-State matchup and phase schedule
+(protocol 13052 — the push sent when the match goes live), plus the
+Preparation-phase Personal **and** Alliance Point Rankings (protocol 13041 —
+the request's tag 0 picks the board) and your alliance's prep total + rank
+(protocol 13040). **Latest-only** (`data/svs.json`), but fields merge — a
+prep-ranking capture keeps the matchup and vice versa. The Alliance ranking is
+also written as an Alliance dataset so the **SVS Preparation Calculator** can
+join it against Alliance Power. Battle-phase ranking isn't decoded yet.
+
+---
+
+## Arena of Glory
+
+The **Arena** page shows the last captured Arena of Glory ranking (protocol
+8451) — a cross-state PvP bracket (several states share one board), with each
+player's Arena Points and hero power. **Latest-only** (`data/arena.json`).
+Names resolve from the profile cache (the board fires a `1023` lookup per
+player).
+
+The **Lineups** page decodes the per-player Defensive Lineup (protocol 8457) —
+which 5 heroes a player defends with, plus levels, skill levels and gear
+(set + levels). Hero ids aren't named on the wire; the id → name map is derived
+from `research/heroes.json` if present (each skill icon is
+`hero_skill_icon_<hero_id*10+n>.png`), with `data/hero_names.json` for user
+overrides via the inline editor. Gear enchant values and star grades aren't
+fully decoded. Lineups accumulate in `data/hero_lineups.json`, keyed by player id.
+
+---
+
+## Alliance Mobilization
+
+The **Alliance Mobilization** page shows the last captured event Leaderboard
+(protocols 10159 / 10160 / 10161) — the top ~20 alliances by Alliance Points and
+the top ~60 players by Personal Points (with missions done/total), plus your own
+alliance and personal rank. **Latest-only** (`data/alliance_mobilization.json`) —
+open both Leaderboard tabs in-game and capture; points tick up live, so record
+the capture time with the numbers. Alliance names/tags are scanned out of the
+`5139` lookups that accompany the Leaderboard.
+
+---
+
 ## Running the calculator
 
 **Compare** joins any two per-session datasets on player ID and shows `(A / B) × 1000` —
@@ -172,7 +249,8 @@ e.g. Alliance Power vs event score, from different sessions.
 **State calculators** (new "State" category on the Calculators page) rank *alliances*
 instead of players — pick a captured Alliance Power dataset, confirm which alliances to
 include, then pick a second captured dataset (e.g. an SVS stage's alliance score) and get
-`(Power ÷ Points) × 1000` per alliance. Re-picking the second capture recalculates against
+`(Points ÷ Power) × 1000` per alliance — higher means scoring more than their power
+suggests. Re-picking the second capture recalculates against
 whichever alliances are still checked, so you can refresh mid-event without redoing the
 alliance list. See `calculator/alliance_ranking.py`.
 
@@ -210,6 +288,14 @@ All data is stored locally under `data/` (gitignored):
 | `activity_names.json` | Your activity-id → event-name map for the Events page |
 | `states.json` | Accumulated state directory (protocol 10920), keyed by state number |
 | `chiefs.json` | Chief profiles seen via protocol 1010, keyed by player id |
+| `alliance_rosters.json` | Per-alliance member lists (protocol 5123), keyed by alliance rid |
+| `hero_lineups.json` | Scouted Arena defensive lineups (protocol 8457), keyed by player id |
+| `hero_names.json` | Your editable hero id → name map for the Lineups page |
+| `canyon_clash.json` | Latest Canyon Clash bracket snapshot (protocol 15937) |
+| `alliance_mobilization.json` | Latest Alliance Mobilization Leaderboard (protocols 10159–10161) |
+| `svs.json` | Latest SVS matchup + schedule (protocol 13052) |
+| `arena.json` | Latest Arena of Glory ranking (protocol 8451) |
+| `battle_history.json` | Accumulating archive of event battles + your intel notes |
 | `rotation.json` | Rotation-cycle anchor (rot1 date + cycle length) |
 | `calendar_update.md` / `.json` | Observed event schedule for the Calendar project's AI |
 | `player_cache.json` | Persistent player name/value cache across sessions |

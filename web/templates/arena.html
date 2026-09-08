@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Arena of Glory — WOS Analytics{% endblock %}
+
+{% block content %}
+<h1>Arena of Glory</h1>
+<p class="text-muted" style="font-size:.875rem; margin-bottom:1rem;">
+  Last captured Arena of Glory ranking (protocol 8451) — a cross-state PvP
+  bracket, so several states share the board. Shows each player's Arena Points
+  and hero power. <strong>Latest-only</strong> (<code>data/arena.json</code>).
+  The per-player Defensive Lineup screen isn't decoded yet.
+</p>
+
+{% if not data %}
+<div class="card"><p class="text-muted">No Arena data captured yet. Open the Arena of Glory ranking and capture.</p></div>
+{% else %}
+<div class="card">
+  <div class="flex" style="justify-content:space-between; flex-wrap:wrap; gap:.5rem;">
+    <span class="text-muted" style="font-size:.8rem;">
+      captured {{ data.captured_at | int | timestamp_to_str }} ({{ data.session_id }})
+    </span>
+    {% if data.your_rank %}<span>Your rank: <strong class="mono">#{{ data.your_rank }}</strong></span>{% endif %}
+  </div>
+  <div style="overflow-x:auto; margin-top:.75rem;">
+  <table>
+    <thead><tr><th>#</th><th>Chief</th><th class="text-right">State</th><th class="text-right">Arena Points</th><th class="text-right">Hero Power</th></tr></thead>
+    <tbody>
+      {% for r in data.ranking %}
+      <tr>
+        <td class="mono">{{ r.rank }}</td>
+        <td>{{ r.player_name or ('rid ' ~ r.player_id) }}</td>
+        <td class="text-right mono text-muted">{{ r.state }}</td>
+        <td class="text-right mono">{{ '{:,}'.format(r.arena_points) }}</td>
+        <td class="text-right mono">{{ '{:,}'.format(r.power) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

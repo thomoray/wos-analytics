@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 STATES_FILE = pathlib.Path(config.DATA_DIR) / "states.json"
 CHIEFS_FILE = pathlib.Path(config.DATA_DIR) / "chiefs.json"
+ROSTERS_FILE = pathlib.Path(config.DATA_DIR) / "alliance_rosters.json"
+LINEUPS_FILE = pathlib.Path(config.DATA_DIR) / "hero_lineups.json"
 
 
 def merge_states(states: list[dict]) -> int:
@@ -37,3 +39,30 @@ def merge_chiefs(chiefs: list[dict]) -> int:
 
 def load_chiefs() -> list[dict]:
     return read_json(CHIEFS_FILE, [])
+
+
+def merge_rosters(rosters: list[dict]) -> int:
+    """Accumulate per-alliance member lists (protocol 5123), keyed by alliance
+    rid — each capture replaces the roster for the alliances it saw."""
+    total = len(upsert_keyed_json(ROSTERS_FILE, rosters, "alliance_rid",
+                                  recency_field="captured_at"))
+    logger.info("Merged %d alliance rosters → alliance_rosters.json (%d total)", len(rosters), total)
+    return total
+
+
+def load_roster(alliance_rid: int) -> dict | None:
+    return next((r for r in read_json(ROSTERS_FILE, [])
+                 if r.get("alliance_rid") == alliance_rid), None)
+
+
+def merge_lineups(lineups: list[dict]) -> int:
+    """Accumulate per-player Arena defensive lineups (protocol 8457), keyed by
+    player id — newest capture wins per player."""
+    total = len(upsert_keyed_json(LINEUPS_FILE, lineups, "player_id",
+                                  recency_field="captured_at"))
+    logger.info("Merged %d defensive lineups → hero_lineups.json (%d total)", len(lineups), total)
+    return total
+
+
+def load_lineups() -> list[dict]:
+    return read_json(LINEUPS_FILE, [])

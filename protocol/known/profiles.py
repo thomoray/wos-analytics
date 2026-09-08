@@ -1,5 +1,8 @@
 """
-Decoder for protocols 1023 / 1029 — Player Profiles.
+Decoder for protocol 1029 — Member Profiles (your alliance's roster).
+
+(Protocol 1023, the single-player lookup for players outside your alliance, has
+a different, flatter body layout — see protocol.known.profile_lookup.)
 
 Response body structure (after unpack_sproto + envelope strip):
   fields(body)[1] → records blob
